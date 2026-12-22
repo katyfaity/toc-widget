@@ -43,7 +43,7 @@ p{margin:0}
 .wwrap{position:relative;flex:none}
 .wwrap.al-center{margin-left:auto;margin-right:auto}
 .wwrap.al-right{margin-left:auto}
-.widget{outline:2px solid transparent;outline-offset:0;border-radius:2px;position:relative}
+.widget{outline:2px solid transparent;outline-offset:0;position:relative}
 .widget.hov{outline-color:rgba(123,98,248,.35)}
 .widget.sel{outline-color:var(--frame)}
 .vp{position:relative;overflow:hidden}
@@ -56,7 +56,7 @@ p{margin:0}
 .mcol .tile{width:100%}
 .tile{min-width:0;border-radius:12px;border:1px solid transparent}
 .t-sec{display:flex;align-items:center;gap:4px;padding-bottom:6px;min-width:0}
-.t-list{display:flex;flex-direction:column;gap:2px}
+.t-list{display:flex;flex-direction:column;gap:calc(2px + var(--article-extra))}
 .t-art{display:flex;padding:6px 8px 6px 0;border-radius:6px;min-width:0}
 .t-sec span,.t-art span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .t-more{display:flex;align-items:center;gap:4px;padding-top:4px;color:var(--label);font-size:13px;cursor:pointer;width:max-content}
@@ -64,6 +64,7 @@ p{margin:0}
 .t-more.open svg{transform:rotate(180deg)}
 .ph{color:var(--placeholder)!important}
 .txt{border-radius:4px;cursor:default}
+.widget.editing .txt{border-radius:0}
 .txt.hov{outline:1px solid rgba(123,98,248,.55);outline-offset:1px}
 .txt.same{outline:1px dashed rgba(123,98,248,.45);outline-offset:1px}
 .txt.tsel{outline:2px solid var(--frame);outline-offset:1px}
@@ -383,16 +384,17 @@ p{margin:0}
 .tumbler button:disabled{opacity:.35;cursor:not-allowed}
 .lays{display:flex;gap:6px}
 .lay{width:156px;height:68px;border:1px solid #ccc;border-radius:6px;background:#fff;position:relative;text-align:left}
-.lay .nm{position:absolute;left:8px;top:6px;font-size:12px;color:#aeaeae;letter-spacing:-0.0141em}
-.lay .mini{position:absolute;left:8px;top:24px;width:140px;display:flex;flex-direction:column;gap:1px}
-.lay .mr{display:flex;gap:1px;align-items:flex-start}
-.lay .mc{background:#e9e9e9;border-radius:2px;padding:3px;display:flex;flex-direction:column;gap:1px}
-.lay .mc b{display:block;height:3px;border-radius:1px;background:#ccc}
+.lay .nm{position:absolute;left:8px;top:6px;font-size:12px;color:#818897;letter-spacing:-0.0141em}
+.lay .mini{position:absolute;inset:25px 8px 8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px;pointer-events:none}
+.lay .mini i{background:#dcdfe5;border-radius:3px}
+.lay[data-v="content"] .mini{grid-template-columns:2.55fr 1.5fr 1fr}
+.lay[data-v="content"] .mini i:nth-child(5){height:58%}
+.lay[data-v="content"] .mini i:nth-child(6){height:78%}
 .lay.on{background:var(--accent-l);border-color:var(--accent)}
-.lay.on .nm{color:var(--accent)}
-.lay.on .mr,.lay.on .mini{gap:2px}
-.lay.on .mc{background:var(--accent-m)}
-.lay.on .mc b{background:var(--accent)}
+.lay.on .nm{color:#ee6026}
+.lay.on .mini i{background:#ffb693}
+.lay:focus-visible{outline:2px solid var(--frame);outline-offset:1px}
+.lay:hover:not(.on){border-color:#a7adbc;background:#fafbfc}
 .colors{display:flex;gap:16px;align-items:center}
 .colors .it{display:flex;gap:8px;align-items:center;height:24px;cursor:pointer}
 .cbtn{display:inline-block;vertical-align:middle;width:24px;height:24px;border-radius:100px;border:1px solid var(--border);position:relative;flex:none}
@@ -431,6 +433,17 @@ p{margin:0}
 .webchip{background:#05121e;color:#fff;height:21px;padding:2px 10px;border-radius:10px;display:flex;align-items:center;gap:4px;font-size:14px;line-height:18px;filter:drop-shadow(0 0 3px rgba(0,0,0,.1))}
 .sys{background:#f2f2f2;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px}
 .wcard{background:#fff;border-radius:8px;padding:6px;display:flex;flex-direction:column}
+/* Быстрый выбор компоновки в системной области */
+#rViews{gap:8px;padding:8px}
+.r-view-head{display:flex;align-items:baseline;gap:6px;padding:0 2px 6px;line-height:18px}
+.r-view-head span{min-width:0;flex:1;text-align:right;font-size:12px;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-view-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.r-view{position:relative;display:grid;place-items:center;height:52px;color:var(--label);border:1px solid var(--pale-border);border-radius:7px;cursor:pointer}
+.r-view svg{width:min(52px,90%);pointer-events:none}
+.r-view input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.r-view:hover{color:var(--icon);background:var(--contrast-bg);border-color:var(--border)}
+.r-view:has(:checked){color:#d85c24;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-l)}
+.r-view:has(:focus-visible){outline:2px solid var(--frame);outline-offset:1px}
 .radio{display:flex;align-items:flex-start;cursor:pointer}
 .radio .rb{width:20px;height:24px;display:grid;place-items:center;flex:none}
 .radio .rb i{width:12px;height:12px;border-radius:6px;border:1px solid var(--border)}
@@ -461,7 +474,7 @@ p{margin:0}
 .r-width input::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
 .r-width input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
 .r-width .v{width:44px;text-align:right;color:#000;font-variant-numeric:tabular-nums}
-.prev{position:absolute;left:0;bottom:12px;width:226px;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--link);text-decoration:none;padding:6px 16px}
+.prev{margin-top:auto;margin-bottom:12px;flex:none;width:226px;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--link);text-decoration:none;padding:6px 16px}
 .prev:hover{text-decoration:underline}
 .sticker{background:#f2f2f2;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px}
 .st-status{display:flex;gap:6px;align-items:center;padding:2px 8px;color:var(--label)}
@@ -534,8 +547,8 @@ p{margin:0}
 .view-menu .ib:hover{filter:brightness(.92)}
 .view-menu .close{display:flex;justify-content:center}
 .view-menu .close:hover{background:#e5e5e5}
-.view-group{padding:8px;background:#fff;border-radius:16px}
-.view-group+.view-group{margin-top:5px;padding-inline:6px}
+.view-group{padding:8px 6px;background:#fff;border-radius:16px}
+.view-group+.view-group{margin-top:5px;padding-inline:8px}
 .view-heading{display:flex;align-items:center;height:24px;padding-left:6px;margin-bottom:6px;text-transform:uppercase;font-size:12px;font-weight:600;letter-spacing:-.0141em}
 .view-options{display:grid;grid-template-columns:repeat(auto-fit,132px);gap:6px}
 @media (max-width:585px){
@@ -543,8 +556,8 @@ p{margin:0}
   .view-option{scroll-margin-top:48px}
 }
 @media (max-width:315px){.view-options{grid-template-columns:1fr}}
-.view-option{display:grid;place-items:center;height:113px;padding:10px 0;min-width:0;border:1px solid #e5e5e5;border-radius:10px;--paper:#f3f2f2;--ink:#d2d2d2}
-.view-group+.view-group .view-option{height:98px}
+.view-option{display:grid;place-items:center;height:98px;padding:10px 0;min-width:0;border:1px solid #e5e5e5;border-radius:10px;--paper:#f3f2f2;--ink:#d2d2d2}
+.view-group+.view-group .view-option{height:113px}
 .view-option:hover{background:#f8f8fb;border-color:#c3c7d4}
 .view-option[aria-pressed=true]{background:#eff0f4;border-color:var(--label);--paper:#adb1c1;--ink:#8991a9}
 .view-option[aria-pressed=true] .mini-card{--ink:#d3d6e3}
@@ -555,9 +568,13 @@ p{margin:0}
 .mini-lines{display:flex;flex-direction:column;gap:1px}
 .mini-card{background:var(--paper);border-radius:2px;padding:3px;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mini-rule{gap:8px 6px}
-.mini-rule img{display:block;margin-bottom:1px}
-.mini-numbered,.mini-accordion{grid-template-columns:1fr;gap:6px}
-.mini-numbered .mini-lines{flex-flow:row wrap;gap:2px}
+.mini-rule>span{border-top:1px solid var(--ink);padding-top:2px}
+.mini-rule b{height:5px;margin-bottom:2px}
+.mini-tags,.mini-accordion{grid-template-columns:1fr}
+.mini-tags{padding:7px;gap:8px;background:var(--paper);border-radius:8px}
+.mini-tags .mini-lines{flex-flow:row wrap;gap:3px}
+.mini-tags i{height:6px;border-radius:4px;opacity:.72}
+.view-option[aria-pressed=true] .mini-tags{--ink:#656c87;background:#d9dce6}
 .mini-item{position:relative;padding-left:6px}
 .mini-item::before{content:"";position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:var(--ink)}
 .mini-item b{border-radius:2px}
@@ -574,28 +591,29 @@ p{margin:0}
 .mini-illustrated i{height:2.5px}
 .mini-rule>span:last-child{visibility:hidden}
 /* Компоновки списков */
-.list-links .t-more,.list-rule .t-more{font-size:14px;min-height:20px;align-items:flex-start}
-.list-links .t-more{margin-top:4px;padding-top:0}
-.list-links .t-sec:has(+.t-list){line-height:18px}
-.list-rule .tile,.list-numbered .tile,.list-accordion .tile{border-radius:0}
-.list-rule .tile::before{content:"";display:block;height:2px;background:url("assets/toc-section-rule.svg") repeat-x;margin-bottom:12px}
-.list-rule .t-sec span,.list-numbered .t-sec span{white-space:normal;overflow-wrap:anywhere}
-.list-rule .t-list{gap:8px;margin-top:12px}
-.list-rule .t-more{padding-top:0;min-height:17px;line-height:17px}
-.list-numbered,.list-accordion{grid-template-columns:minmax(0,1fr)}
-.list-numbered{gap:24px}
-.list-numbered .t-sec{gap:16px;align-items:baseline}
-.list-numbered .ordinal{font-size:13px;font-weight:400;color:var(--label)}
-.list-numbered .t-list{margin-top:10px;padding-left:37px;flex-flow:row wrap;gap:6px 20px}
-.list-numbered .t-art{max-width:100%}
-.list-accordion{gap:0;border-bottom:1px solid #e6e8ee}
+.list-links .t-more,.list-rule .t-more{font-size:14px;min-height:20px;align-items:flex-start;margin-top:4px;padding-top:0}
+.list-links .t-sec:has(+.t-list){margin-bottom:4px}
+.list-rule .tile,.list-accordion .tile{border-radius:0}
+.list-rule .tile::before{content:"";display:block;height:4px;background:url("assets/toc-section-rule.svg") no-repeat;margin-bottom:8px}
+.list-rule .t-sec span,.list-tags .t-sec span{white-space:normal;overflow-wrap:anywhere}
+.list-rule .t-list{gap:calc(8px + var(--article-extra));margin-top:12px}
+.list-tags,.list-accordion{grid-template-columns:minmax(0,1fr);gap:0}
+.list-tags{border-radius:20px}
+.list-tags .tile{border:0}
+.list-tags .t-list{flex-flow:row wrap;gap:calc(12px + var(--article-extra));padding-bottom:8px}
+.list-tags .tile:last-child .t-list{padding-bottom:12px}
+.list-tags .t-art{max-width:100%;min-height:calc(24px + var(--article-extra));align-items:center;position:relative;isolation:isolate}
+/* Подложка ссылки скруглена, рамка выбора в конструкторе остаётся прямоугольной. */
+.list-tags .t-art::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(153,153,153,.15);border-radius:100px}
+:is(.v-wrap,.pv) .list-tags .t-art:hover::before{background:rgba(153,153,153,.28)}
+:is(.v-wrap,.pv) .list-tags .t-art:hover>span:not(.ph){text-decoration:none!important}
+.list-accordion{border-bottom:1px solid #e6e8ee}
 .list-accordion .tile{border:0;border-top:1px solid #e6e8ee}
-.list-accordion .t-sec{min-height:39px;gap:8px}
+.list-accordion .t-sec{min-height:56px;gap:8px}
 .list-accordion .disclosure{display:grid;place-items:center;flex:none;width:24px;height:32px;margin-inline:-4px}
 .list-accordion .disclosure:hover{background:#eef1f7;border-radius:6px}
-.list-accordion .t-list{padding:0 0 8px 24px;gap:0}
-.list-accordion .t-art{align-items:center;gap:8px;min-height:32px}
-.list-accordion .t-art img{flex:none}
+.list-accordion .t-list{padding:0 0 12px 44px;gap:var(--article-extra)}
+.list-accordion .t-art{align-items:center;min-height:calc(32px + var(--article-extra))}
 .v-wrap .list-accordion .t-sec:has(.disclosure){cursor:pointer}
 /* Плитки */
 /* У свёрнутых плиток ограничиваем только нижний край, сохраняя тень по бокам и сверху. */
@@ -604,35 +622,37 @@ p{margin:0}
 .vp.clip:has(>.tile-grid)::after{inset-inline:-12px}
 .tile-grid{container-type:inline-size}
 .kb-card{border:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--cover);border-radius:14px;padding:var(--py) var(--px) max(0px,var(--py) - 4px)}
-.kb-card .tile-copy{min-width:0;width:100%;display:flex;flex-direction:column;gap:8px}
-.kb-card .t-sec{padding:0;max-width:222px;color:#000;font-weight:600;letter-spacing:-.0141em;font-size:16px}
+.kb-card .tile-copy{min-width:0;width:100%;display:flex;flex-direction:column;gap:6px}
+.kb-card .t-sec{padding:0}
 .kb-card .t-sec span{white-space:normal;overflow-wrap:anywhere}
-.kb-card .t-list{max-width:176.5px}
-.kb-card .t-art{height:20px;align-items:center;padding:0 8px 0 0;color:var(--icon)}
-.kb-card .t-art:hover>span:not(.ph){color:var(--link)}
+.kb-card .t-list{flex-flow:row wrap;align-items:baseline;gap:var(--article-extra) calc(8px + var(--article-extra));font-size:12px;line-height:15px;letter-spacing:-.0141em}
+.kb-card .t-art,.kb-card .t-more{min-height:calc(24px + var(--article-extra));align-items:center;padding:0 0 1px;max-width:100%;font-size:inherit}
+.kb-card .t-list>[hidden]{display:none}
+.kb-card .t-more{white-space:nowrap;min-width:0}
+.kb-card .t-more span{overflow:hidden;text-overflow:ellipsis}
+.v-wrap .kb-card .t-art:hover>span:not(.ph),.pv .kb-card .t-art:hover>span:not(.ph){color:var(--link)!important}
+.kb-card .t-more:hover{color:var(--link)}
 .kb-card .tile-icon{display:flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;color:var(--label)}
 .tile-icon img{flex:none;transform:scale(var(--icon-scale))}
-.tile-illustrated .tile-icon img{transform:none}
+.tile-illustrated .tile-icon img{transform:scale(.867)}
 .tile-header .kb-card,.tile-narrow .kb-card{box-shadow:0 0 8px #00000024}
 .tile-header .tile-icon,.tile-narrow .tile-icon{background:#f5f6f9}
 .tile-header .kb-card{border-radius:20px;gap:12px}
-.tile-header .t-sec{line-height:19px}
+.tile-header .t-sec{max-width:222px}
 .tile-narrow .kb-card{flex-direction:row;padding-bottom:var(--py)}
 .tile-narrow .tile-icon{width:64px;height:64px;border-radius:8px}
-.tile-narrow .t-sec{font-size:20px;max-width:none;padding-top:8px}
-.tile-logo .t-sec{font-size:18px;line-height:23px}
-.tile-illustrated .kb-card{flex-direction:row-reverse;gap:10px}
-.tile-illustrated .kb-card:last-child:nth-child(odd){padding-bottom:var(--py)}
-.tile-illustrated .tile-icon{width:120px;height:120px}
+.tile-illustrated .kb-card{flex-direction:row-reverse;gap:12px;padding-bottom:var(--py)}
+.tile-illustrated .tile-icon{width:104px;height:104px}
 .tile-illustrated .tile-copy{gap:10px}
-.tile-illustrated .t-sec{font-size:20px}
 @container (max-width:359px){
   .tile-illustrated .kb-card{flex-direction:column-reverse}
   .tile-illustrated .tile-icon{align-self:center}
 }
-#widget .kb-card.tile-selected{outline:2px solid var(--frame);outline-offset:-2px}
-#widget .kb-card:hover:not(.tile-selected){outline:1px solid rgba(123,98,248,.55);outline-offset:-1px}
-.v-wrap #widget .kb-card:hover:not(.tile-selected){outline:0}
+/* Прямоугольная рамка конструктора не повторяет скругления самой плитки. */
+.widget.editing .kb-card{position:relative;overflow:clip;overflow-clip-margin:12px}
+.widget.editing .kb-card::after{content:"";position:absolute;inset:0;pointer-events:none}
+.widget.editing .kb-card:hover:not(.tile-selected):not(:has(.txt:hover))::after{border:1px solid rgba(123,98,248,.55)}
+.widget.editing .kb-card.tile-selected::after{border:2px solid var(--frame)}
 
 </style>
 </head>
@@ -678,6 +698,7 @@ p{margin:0}
             <div class="radio" data-act="sc" data-v="edit"><span class="rb"><i></i></span><span class="rt">Редактирование</span></div>
             <div class="radio" data-act="sc" data-v="view"><span class="rb"><i></i></span><span class="rt">Просмотр</span></div>
           </div>
+          <div class="wcard" id="rViews" role="radiogroup" aria-label="Компоновки оглавления"></div>
           <div style="display:flex;flex-direction:column;gap:4px" id="rOpts">
             <div class="wcard"><div class="sswitch" data-act="s-nest" id="rNest"><span class="ssw"></span><span>Вложенность</span></div>
               <div id="rAmount"><div class="radio" data-act="r-amount" data-v="more"><span class="rb"><i></i></span><span class="rt">Больше</span></div><div class="radio" data-act="r-amount" data-v="less"><span class="rb"><i></i></span><span class="rt">Меньше</span></div></div></div>
@@ -817,6 +838,23 @@ const DATA={
     const n=['Интерфейсный фреймворк. Контролы и базовые элементы','Общие прикладные компоненты и библиотеки','Тех. решения','Механизмы Saby приложений и их конфигурирование','Документооборот и электронная подпись','Подбор персонала и адаптация сотрудников','Регламенты и бизнес-процессы компании','Отчеты и аналитика','Интеграции с внешними системами','Мобильные приложения','Безопасность и права доступа','Справочники','Обучение для новичков','Архив устаревших стандартов'];
     return n.map((x,i)=>[x, i%5===2?[]:POOL.slice((i*3)%14,(i*3)%14+3+(i*7)%8)]); })())}
 };
+// Примеры статей из макетов относятся только к демонстрационной базе.
+{
+  const [framework,library,mechanisms,common]=DATA.std.sections;
+  framework.examples={tags:[
+    ...[0,2,3,4].map(i=>framework.children[i]),
+    ...['Элементы навигации','Окна и диалоги','Отображения процесса','Элементы ввода',
+      'Списки и их окружение','Контролы-контейнеры','Движение границ','Графики']
+      .map((name,i)=>({name,id:framework.id+'-tag'+i}))
+  ]};
+  library.examples={tiles:[0,1,2,4,3,5].map(i=>library.children[i]),tags:library.children.slice(0,5)};
+  // Четвёртая статья раскрывается кнопкой «Показать все».
+  mechanisms.examples={rule:[...mechanisms.children,{id:mechanisms.id+'-extra',name:'Уведомления'}]};
+  common.examples={
+    tiles:['Шапки','Master','Аккордеон'].map((name,i)=>({name,id:common.id+'-tile'+i})),
+    tags:common.children.slice(0,5)
+  };
+}
 const LIMIT=5;
 
 /* ================= text styles ================= */
@@ -828,7 +866,7 @@ const DEF_STYLES={
 };
 const FONTS=['Arial','Courier New','Georgia','Inter','Montserrat','Open Sans','Oswald','PT Serif','Times New Roman'];
 const MORE_FONTS=['Roboto','Lora'];
-function fontStack(f){ return ({'Arial':'Arial, Helvetica, sans-serif','Courier New':"'Courier New', Courier, monospace",'Georgia':'Georgia, serif','Times New Roman':"'Times New Roman', Times, serif",'PT Serif':"'PT Serif', Georgia, serif",'Lora':"'Lora', Georgia, serif"})[f]||`'${f}', Inter, -apple-system, sans-serif`; }
+function fontStack(f){ return ({'Inter':'Inter, -apple-system, sans-serif','Arial':'Arial, Helvetica, sans-serif','Courier New':"'Courier New', Courier, monospace",'Georgia':'Georgia, serif','Times New Roman':"'Times New Roman', Times, serif",'PT Serif':"'PT Serif', Georgia, serif",'Lora':"'Lora', Georgia, serif"})[f]||`'${f}', Inter, -apple-system, sans-serif`; }
 const COLORS=['#313e78','#000000','#0065b8','#656c87','#f3aa1c','#5a49ab','#298e3c','#cc3d00','#ff723f'];
 const BGS=[null,'#f8f8f8','#f3f5f7','#f8f7ff','#fff8f5','#eef7f0'];
 const BG_PAL=['#f8f8f8','#fff2f1','#fff8f1','#fffdf1','#f1fff4','#f1fcff','#f1f8ff','#f4f1ff','#fff1fc','#fff1f6'];
@@ -838,42 +876,50 @@ const BORDERS=[null,'#e5e7eb','#d2d6da','#c9bffc','#f6733c'];
 const ROLE={title:'Заголовок',section:'Раздел',article:'Статья'};
 // Порядок вариантов и длины строк в миниатюрах меню «Вид».
 const TOC_VIEWS={
-  links:  {mode:'links',label:'Список с подложкой',rows:[
+  links:  {mode:'links',sectionSize:18,articleSize:16,label:'Простой список',rows:[
     [24.742,17,21,24.742,17,17],[25.945,13.398,26,14,14,26],[17,12,23,12,26,17]
   ]},
-  rule:   {mode:'links',label:'Под чертой',rows:[
-    [17,21,24.742,17,17],[13.398,26,14,14,26],[17,12,23,12,26],
-    [17,21,24.742,17,17],[13.398,21,14,14,18],[17,27,23,12,26]
+  rule:   {mode:'links',sectionSize:20,articleSize:15,sectionColor:'#000000',articleColor:'#000000',label:'Под чертой',rows:[
+    [28,23,12,26],[28,23,12,26],[20,23,12,26],
+    [28,23,19,23],[27,23,12,26],[32,27,32,26],[32,23,12,26],[32,23,12,26]
   ]},
-  numbered:{mode:'list',label:'С нумерацией',rows:[
-    [40,10,23,18,26,16,9,19,10],[33,10,23,18,16,9,19,11,28],
-    [23,10,18,28,16,9,19,23],[45,10,15,17,28,16,13,19]
+  tags:   {mode:'list',sectionSize:20,articleSize:14,sectionColor:'#000000',articleColor:'#656c87',label:'С тегами',rows:[
+    [49,27,34,25,32,28,21],[43,22,25,38],[58,34,32,19]
   ]},
-  accordion:{mode:'list',label:'С разделителями',rows:[[40,57,80,63],[26,26,59,46],[40,84,75,59]]},
-  header:{mode:'tiles',label:'Как в шапке',icons:['thought','person','window','action','system'],rows:[[30,17],[20,27],[30,17],[36,27],[30,17]]},
-  narrow:{mode:'tiles',label:'Узкая плитка',icons:['thought','person','window','action','system'],rows:[[30,17]]},
-  logo:{mode:'tiles',label:'Лого сверху',icons:['action','person','window','thought','system'],rows:[[27,12,17,17],[20,12,16],[20,14,21,14],[22,11,14,17],[22,17,17,27]]},
-  illustrated:{mode:'tiles',label:'Длинная плитка со вложенностью',icons:['action','person','window','thought','system'],rows:[[27,12,17],[26,25,16],[27,12,17],[26,25,16],[27,12,17]]}
+  accordion:{mode:'list',sectionSize:20,articleSize:15,label:'С разделителями',rows:[[40,57,80,63],[26,26,59,46],[40,84,75,59]]},
+  header:{mode:'tiles',sectionSize:16,sectionColor:'#000000',articleSize:12,articleColor:'#656c87',label:'Как в шапке',icons:['thought','person','window','action','system'],rows:[[30,17],[20,27],[30,17],[36,27],[30,17]]},
+  narrow:{mode:'tiles',sectionSize:16,sectionColor:'#000000',articleSize:12,articleColor:'#656c87',label:'Узкая плитка',icons:['thought','person','window','action','system'],rows:[[30,17]]},
+  logo:{mode:'tiles',sectionSize:18,sectionColor:'#000000',articleSize:12,articleColor:'#656c87',label:'Лого сверху',icons:['action','person','window','thought','system'],rows:[[27,12,17,17],[20,12,16],[20,14,21,14],[22,11,14,17],[22,17,17,27]]},
+  illustrated:{mode:'tiles',sectionSize:18,sectionColor:'#000000',articleSize:12,articleColor:'#656c87',label:'Лого справа',icons:['action','person','window','thought','system'],rows:[[27,12,17],[26,25,16],[27,12,17],[26,25,16],[27,12,17]]}
 };
 const viewMode=(key=S.set.appearance)=>TOC_VIEWS[key].mode;
 const viewLabel=key=>viewMode(key)==='tiles'?'Плитка':'Список';
 // Общий размер и источник сохраняются при смене вида.
 const viewDefaults=key=>{
-  const pad=key==='links'?16:key==='narrow'?12:viewMode(key)==='tiles'?20:0;
-  return {padH:pad,padV:pad,nesting:!['header','narrow'].includes(key),cols:3,layout:'even',
-    bg:key==='links'?'#f8f8f8':null,bgA:100,border:null,borderA:100,tileFills:{}};
+  const pad=key==='narrow'?10:(key==='links'||viewMode(key)==='tiles')?20:0;
+  const tags=key==='tags';
+  return {padH:tags?24:pad,padV:tags?12:pad,nesting:!['header','narrow'].includes(key),cols:3,layout:'even',
+    bg:tags||key==='links'?'#f8f8f8':null,bgA:100,border:null,borderA:100,tileFills:{}};
 };
 function settingsFor(key,s=S.set){
   if(s.appearance===key) return s;
   const previous=Object.fromEntries(Object.keys(viewDefaults(s.appearance)).map(k=>[k,s[k]]));
   return {...s,appearance:key,profiles:{...s.profiles,[s.appearance]:previous},...(s.profiles[key]||viewDefaults(key))};
 }
-const DEF_SET={appearance:'links',profiles:{},...viewDefaults('links'),height:'fill',fixedH:240,width:'fill',widthPx:820,outH:0,outV:0,title:false,align:'left'};
-const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'sec',color:'#313e78'}, article:{style:'art',color:'#313e78'} };
+const DEFAULT_VIEW='header';
+const DEF_SET={appearance:DEFAULT_VIEW,profiles:{},...viewDefaults(DEFAULT_VIEW),height:'fill',fixedH:240,width:'fill',widthPx:820,outH:0,outV:0,title:false,align:'left'};
+const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'sec',color:null}, article:{style:'art',color:null} };
 const clone=o=>JSON.parse(JSON.stringify(o));
 
+// Отдельные копии стилей для каждой компоновки, в том числе при примерке вида.
+function newTextProfile(){
+  return {roles:clone(DEF_TXT),styles:clone(DEF_STYLES),padLink:false,myN:0};
+}
+function textProfile(s=S.set){ return S.textProfiles[s.appearance]; }
+
 /* ================= state ================= */
-const S={secKB:null,secMark:null,sc:'edit',inserted:true,palOpen:false,secOpen:false,secExp:{},cp:false,cpSnap:null,styles:clone(DEF_STYLES),fp:false,fpSnap:null,padLink:false,myN:0,moreFonts:false,amount:'more',view:'typical',env:false,pos:1,location:'std',set:clone(DEF_SET),txt:clone(DEF_TXT),titleText:'Оглавление',
+const S={secKB:null,secMark:null,sc:'edit',inserted:true,palOpen:false,secOpen:false,secExp:{},cp:false,cpSnap:null,fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,pos:1,location:'std',set:clone(DEF_SET),
+  textProfiles:Object.fromEntries(Object.keys(TOC_VIEWS).map(key=>[key,newTextProfile()])),titleText:'Оглавление',
   hidden:new Set(),openSecs:new Set(),expanded:false,deleted:false,
   sel:{type:'widget'},settingsOpen:true,layer:'main',snapshot:null};
 
@@ -885,33 +931,54 @@ function hexA(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},$
 function effBd(s=S.set){ if(!s.border||s.borderA===0) return null; return (s.borderA==null||s.borderA>=100)?s.border:hexA(s.border,s.borderA); }
 function effBg(s=S.set){ if(!s.bg||s.bgA===0) return null; return (s.bgA==null||s.bgA>=100)?s.bg:hexA(s.bg,s.bgA); }
 function effCols(s=S.set){ const w=widgetW(); const bp=w<600?1:w<820?2:3; return Math.min(s.cols,bp); }
-function stOf(role){ return S.styles[S.txt[role].style]||S.styles.body; }
+function stOf(role,s=S.set){
+  const {styles,roles}=textProfile(s);
+  return styles[roles[role].style]||styles.body;
+}
+// Параметры из макета действуют до ручного изменения стиля.
+function textSize(role,s=S.set){
+  const st=stOf(role,s);
+  if(st.customSize||textProfile(s).roles[role].style!==DEF_TXT[role].style) return st.size;
+  return TOC_VIEWS[s.appearance][role+'Size']??st.size;
+}
+function textColor(role,s=S.set){
+  return textProfile(s).roles[role].color||TOC_VIEWS[s.appearance][role+'Color']||'#313e78';
+}
 function txtCss(role,s=S.set){
-  const t=S.txt[role], st=stOf(role), key=s.appearance;
-  const section=role==='section', special=role!=='title'&&key!=='links';
-  const base=t.style===DEF_TXT[role].style&&special;
-  let size=st.size, weight=st.bold?600:400, color=t.color;
-  if(base&&size===16) size=section?(key==='numbered'?18:16):15;
-  if(base&&section&&st.bold&&key==='accordion') weight=500;
-  if(section&&!s.nesting&&key==='links') weight=400;
-  if(special&&color===DEF_TXT[role].color&&(key==='rule'||(section&&key==='numbered'))) color='#000';
+  const st=stOf(role,s), key=s.appearance, section=role==='section';
+  const size=textSize(role,s),color=textColor(role,s);
+  const medium=(key==='accordion'||key==='tags')&&textProfile(s).roles[role].style==='sec';
+  const weight=!st.bold||section&&!s.nesting&&key==='links'?400:medium?500:600;
+  const normalSpacing=(key==='accordion'&&role!=='title')||(key==='rule'&&role==='article')||((key==='header'||key==='tags')&&section);
+  const tracking=normalSpacing?0:-.0141;
   const deco=[st.underline?'underline':'',st.strike?'line-through':''].filter(Boolean).join(' ')||'none';
-  const lh=st.lh||(role==='title'?0:section&&key==='links'&&s.nesting&&size===16?18:Math.round(size*1.2));
-  return `font-family:${fontStack(st.font)};font-size:${size}px;font-weight:${weight};font-style:${st.italic?'italic':'normal'};text-decoration:${deco};color:${color};line-height:${lh?lh+'px':'normal'};letter-spacing:calc(-0.0141em + ${st.ls||0}px)`;
+  let lh=st.lh?st.lh+'px':'normal';
+  if(!st.lh&&role!=='title'){
+    const ratio=!section&&viewMode(key)==='tiles'?1.25:1.2;
+    lh=key==='logo'&&section?'1.3':Math.round(size*ratio)+'px';
+  }
+  return `font-family:${fontStack(st.font)};font-size:${size}px;font-weight:${weight};font-style:${st.italic?'italic':'normal'};text-decoration:${deco};color:${color};line-height:${lh};letter-spacing:calc(${tracking}em + ${st.ls||0}px)`;
 }
 function rowCss(role,s=S.set){
-  const st=stOf(role), v=Math.max(st.padV-2,0), h=st.padH||0;
+  const st=stOf(role,s), v=Math.max(st.padV-2,0), h=st.padH||0;
   const j={left:'flex-start',center:'center',right:'flex-end'}[st.align]||'flex-start';
-  const pad=role==='title'||(s.appearance==='links'&&role==='section'&&s.nesting)?`0 ${h}px ${v}px`
-    :s.appearance!=='links'?`${Math.max(st.padV-8,0)}px ${h}px`
-    :role==='article'?`${v}px ${h+8}px ${v}px ${h}px`:`${v}px ${h}px`;
+  const extra=Math.max(st.padV-8,0);
+  let pad;
+  if(role==='title'||(s.appearance==='links'&&role==='section'&&s.nesting)) pad=`0 ${h}px ${v}px`;
+  else if(viewMode(s.appearance)==='tiles'){
+    const top=extra+(s.appearance==='narrow'&&role==='section'?8:0);
+    pad=`${top}px ${h}px ${extra+(role==='article'?1:0)}px`;
+  }
+  else if(s.appearance==='tags') pad=role==='section'?`${8+st.padV}px ${h}px`:`${extra}px ${h+12}px ${extra+1}px`;
+  else if(s.appearance!=='links') pad=`${extra}px ${h}px`;
+  else pad=role==='article'?`${v}px ${h+8}px ${v}px ${h}px`:`${v}px ${h}px`;
   return `justify-content:${j};text-align:${st.align};padding:${pad}`;
 }
 let tt; function toast(m,b,fn){ $('toastT').textContent=m; const x=$('toastB'); x.style.display=b?'':'none'; x.textContent=b||''; x.onclick=()=>{fn&&fn();hide();}; $('toast').classList.add('show'); clearTimeout(tt); tt=setTimeout(hide,4000); function hide(){$('toast').classList.remove('show');} }
 
 /* ================= scale stage to window ================= */
 let SCALE=1;
-function fit(){ SCALE=Math.min(1,innerWidth/1920); const st=$('stage'); st.style.transform=`scale(${SCALE})`; const h=innerHeight/SCALE; $('left').style.height=h+'px'; closePop(); }
+function fit(){ SCALE=Math.min(1,innerWidth/1920); const st=$('stage'); st.style.transform=`scale(${SCALE})`; const h=innerHeight/SCALE; $('left').style.height=h+'px'; $('right').style.maxHeight=h+'px'; closePop(); }
 addEventListener('resize',fit);
 
 /* ================= widget ================= */
@@ -920,25 +987,23 @@ function viewMini(key){
   const count={links:8,rule:9,narrow:7}[key]||rows.length;
   const items=Array.from({length:count},(_,i)=>{
     const widths=rows[i%rows.length];
-    const heading=mode==='list'||key==='logo'||key==='illustrated';
+    const heading=mode==='list'||key==='rule'||key==='logo'||key==='illustrated';
     const title=heading?`<b style="width:${widths[0]}px"></b>`:'';
     const lines=widths.slice(heading?1:0).map(w=>`<i style="width:${w}px"></i>`).join('');
     const content=`${title}<span class="mini-lines">${lines}</span>`;
-    if(key==='rule'){
-      const marker=i===8?'view-marker-small':i%3?'view-rule':'view-rule-start';
-      return `<span><img src="assets/${marker}.svg" alt="">${content}</span>`;
-    }
+    if(key==='rule'||key==='tags') return `<span>${content}</span>`;
     if(mode==='list') return `<span class="mini-item">${content}</span>`;
     return `<span class="mini-card">${mode==='tiles'?'<em></em>':''}<span>${content}</span></span>`;
   });
   return `<span class="view-mini mini-${key}" aria-hidden="true">${items.join('')}</span>`;
 }
 function viewMenuHTML(){
-  const groups=['Список','Плитка'].map(label=>{
+  const groups=['Плитка','Список'].map(label=>{
+    const heading=label==='Список'?'Ссылки':label;
     const options=Object.keys(TOC_VIEWS).filter(key=>viewLabel(key)===label).map(key=>
       `<button class="view-option" data-v="${key}" aria-pressed="${key===S.set.appearance}" aria-label="${TOC_VIEWS[key].label}" title="${TOC_VIEWS[key].label}">${viewMini(key)}</button>`
     );
-    return `<div class="view-group" role="group" aria-label="${label}"><div class="view-heading">${label}</div><div class="view-options">${options.join('')}</div></div>`;
+    return `<div class="view-group" role="group" aria-label="${heading}"><div class="view-heading">${heading}</div><div class="view-options">${options.join('')}</div></div>`;
   });
   return `<div class="pg-head"><span class="ttl">Вид</span>
     <div class="pg-cmds">
@@ -954,6 +1019,11 @@ const TILE_ART={
   system:['Frame 1968460932-2',.439]
 };
 
+function articleListHTML(s,content){
+  const base=TOC_VIEWS[s.appearance].articleSize;
+  const extra=Math.max(0,textSize('article',s)-base);
+  return `<div class="t-list" style="--article-extra:${extra}px">${content}</div>`;
+}
 function tileHTML(s,section,index,kids,empty){
   const key=s.appearance, icons=TOC_VIEWS[key].icons;
   const name=section.shortName||section.name, ph=empty?'ph':'';
@@ -963,23 +1033,24 @@ function tileHTML(s,section,index,kids,empty){
   const surface=typeof fill==='string'?fill:fill?hexA(fill.bg,fill.bgA):base;
   const [file,scale]=TILE_ART[icons[index%icons.length]];
   const icon=empty?'':`<div class="tile-icon" aria-hidden="true" style="--icon-scale:${scale}"><img alt="" src="Иллюстрации/${file}.svg"></div>`;
-  const nested=key==='logo'||key==='illustrated';
-  const lines=nested?kids.slice(0,3).map(a=>`<div class="t-art" data-role="article" data-id="${a.id}" title="${esc(a.name)}"><span class="${ph}">${esc(a.name)}</span></div>`).join(''):'';
+  const stateKey=key+':'+section.id, expanded=S.openSecs.has(stateKey);
+  const visible=s.nesting?kids:[];
+  const lines=visible.map(a=>`<div class="t-art txt" style="${rowCss('article',s)}" data-role="article" data-id="${a.id}" title="${esc(a.name)}"><span class="${ph}" style="${txtCss('article',s)}">${esc(a.name)}</span></div>`).join('');
+  const more=visible.length>3?`<button class="t-more" data-act="more" data-sec="${stateKey}" aria-expanded="${expanded}"><span>${expanded?'Свернуть':'Показать все'}</span></button>`:'';
   return `<div class="tile kb-card" data-default-fill="${base}" data-tile-key="${esc(id)}" style="--cover:${surface};--px:${s.padH}px;--py:${s.padV}px">
     ${icon}<div class="tile-copy">
-      <div class="t-sec" data-role="section" data-id="${section.id}" title="${esc(name)}"><span class="${ph}">${esc(name)}</span></div>
-      ${lines?`<div class="t-list">${lines}</div>`:''}
+      <div class="t-sec txt" style="${rowCss('section',s)}" data-role="section" data-id="${section.id}" title="${esc(name)}"><span class="${ph}" style="${txtCss('section',s)}">${esc(name)}</span></div>
+      ${lines?articleListHTML(s,lines+more):''}
     </div></div>`;
 }
 function listSectionHTML(s,section,position,kids,empty,style){
   const key=s.appearance, id=section.id, ph=empty?'ph':'';
   const name=key==='links'?section.name:section.shortName||section.name;
-  const accordion=key==='accordion', numbered=key==='numbered';
+  const accordion=key==='accordion';
   const stateKey=key+':'+id, toggled=S.openSecs.has(stateKey);
   const expanded=accordion?(position===0)!==toggled:toggled;
   const hasKids=s.nesting&&kids.length>0;
   let leading='';
-  if(numbered) leading=`<small class="ordinal">${String(position+1).padStart(2,'0')}</small>`;
   if(accordion&&hasKids){
     const action=expanded?'Свернуть':'Развернуть';
     leading=`<button class="disclosure" data-act="more" data-sec="${stateKey}" aria-label="${action} раздел «${esc(name)}»" aria-expanded="${expanded}"><img alt="" src="assets/toc-${expanded?'expanded':'collapsed'}.svg"></button>`;
@@ -987,12 +1058,11 @@ function listSectionHTML(s,section,position,kids,empty,style){
   const heading=`<div class="t-sec txt" data-role="section" data-id="${id}" title="${esc(name)}" style="${rowCss('section',s)}">${leading}<span class="${ph}" style="${txtCss('section',s)}">${esc(name)}</span></div>`;
   let children='';
   if(hasKids&&(!accordion||expanded)){
-    const limit=key==='rule'?3:LIMIT;
+    const limit=key==='tags'?kids.length:key==='rule'?3:LIMIT;
     const visible=toggled&&!accordion?kids:kids.slice(0,limit);
-    const marker=accordion?'<img alt="" src="assets/toc-bullet.svg">':'';
-    const links=visible.map(a=>`<div class="t-art txt" data-role="article" data-id="${a.id}" title="${esc(a.name)}" style="${rowCss('article',s)}">${marker}<span class="${ph}" style="${txtCss('article',s)}">${esc(a.name)}</span></div>`).join('');
-    const more=!numbered&&!accordion&&kids.length>limit?`<button class="t-more" data-act="more" data-sec="${stateKey}" aria-expanded="${expanded}">${expanded?'Свернуть':key==='rule'?'Все статьи':'Показать все'}</button>`:'';
-    children=`<div class="t-list">${links}${more}</div>`;
+    const links=visible.map(a=>`<div class="t-art txt" data-role="article" data-id="${a.id}" title="${esc(a.name)}" style="${rowCss('article',s)}"><span class="${ph}" style="${txtCss('article',s)}">${esc(a.name)}</span></div>`).join('');
+    const more=!accordion&&kids.length>limit?`<button class="t-more" data-act="more" data-sec="${stateKey}" aria-expanded="${expanded}">${expanded?'Свернуть':'Показать все'}</button>`:'';
+    children=articleListHTML(s,links+more);
   }
   return `<div class="tile" style="${style}">${heading}${children}</div>`;
 }
@@ -1015,13 +1085,15 @@ function tocContent(variant){
   order.forEach(index=>{
     const section=sections[index];
     if(!empty&&S.hidden.has(section.id)) return;
-    const kids=section.children.filter(a=>!S.hidden.has(a.id));
-    cells.push(tiles?tileHTML(s,section,index,kids,empty):listSectionHTML(s,section,cells.length,kids,empty,style));
+    const articles=section.examples?.[tiles?'tiles':variant]??section.children;
+    const kids=articles.filter(a=>!S.hidden.has(a.id));
+    cells.push(tiles?tileHTML(s,section,index,kids,empty):listSectionHTML(s,section,cells.length,kids,empty,variant==='tags'?'':style));
   });
   const title=s.title?`<div class="w-title"><div class="txt" data-role="title" data-id="title" style="${txtCss('title',s)};${rowCss('title',s)}">${esc(S.titleText)}</div></div>`:'';
   if(!cells.length) return title+`<div class="tile" style="${style};color:var(--label)">Все разделы скрыты. <span class="link" data-act="unhide">Показать</span></div>`;
+  if(variant==='tags') return title+`<div class="grid list-tags" style="${style}">${cells.join('')}</div>`;
   if(mode==='list') return title+`<div class="grid list-${variant}">${cells.join('')}</div>`;
-  const gaps=tiles?(variant==='narrow'?[6,6]:[8,8]):variant==='rule'?[22,32]:!bare?[4,4]:s.nesting?[20,20]:[8,12];
+  const gaps=tiles?[6,6]:variant==='rule'?[28,32]:!bare?[4,4]:s.nesting?[20,20]:[8,12];
   const [rowGap,colGap]=gaps;
   if(tiles||s.layout==='even'){
     const cls=tiles?`tile-grid tile-${variant}`:`list-${variant}`;
@@ -1050,15 +1122,15 @@ function widgetHTML(){
     ${tileMode?`<div class="tb" id="tileTb" role="toolbar" aria-label="Раздел"><button data-act="t-up" class="tile-back" title="К виджету оглавления" aria-label="К виджету оглавления">${I.back}<span>Раздел</span></button><button data-act="tile-fill" title="Фон плитки" aria-label="Фон плитки"><span class="cbtn"></span></button><button data-act="t-hide" class="danger" title="Скрыть раздел из оглавления" aria-label="Скрыть раздел из оглавления">${I.trash}</button><button data-act="tile-more" title="Ещё" aria-label="Ещё" aria-haspopup="true">${I.dots}</button></div>`:''}
     <div class="tb" id="ttb">
       <button data-act="t-up" class="tback" title="К виджету" data-ico="back"></button>
-      ${tileMode?'':`<button data-act="t-style" class="style-btn" title="Стиль текста"><span id="tStyle"></span>${I.chevD}</button>
+      <button data-act="t-style" class="style-btn" title="Стиль текста"><span id="tStyle"></span>${I.chevD}</button>
       <button data-act="t-font" id="tFont" class="tfont" title="Шрифт" data-ico="T"></button>
       <button data-act="t-color" class="tcolor" title="Цвет"><span class="dot" id="tColor"></span></button>
-      <button data-act="t-align" id="tAlign" title="Выравнивание" style="display:none"></button>`}
+      <button data-act="t-align" id="tAlign" title="Выравнивание" style="display:none"></button>
       <button data-act="t-gear" title="Настройки виджета" data-ico="gear"></button>
       <button data-act="t-hide" class="danger" id="tHide" title="Скрыть из оглавления" data-ico="trash"></button>
       <button data-act="t-more" title="Еще" data-ico="dots"></button>
     </div>
-    <div class="widget ${sel}" id="widget">
+    <div class="widget ${S.env&&S.sc==='view'?'':'editing'} ${sel}" id="widget">
       <div class="vp toc-${viewMode()}-view" id="vp" style="${fixed?`max-height:${s.fixedH}px`:''}">${content}</div>
       <div class="expander" id="exp"><button class="cut" data-act="expand" title="${S.expanded?'Свернуть':'Развернуть'}">${S.expanded?I.cutUp:I.cutDown}</button></div>
       <div class="rh" id="rh" title="Потяните, чтобы задать высоту. Двойной клик - заполнить"></div><div class="rh rh-t"></div><div class="rh rh-l" data-side="l" title="Потяните, чтобы задать ширину"></div><div class="rh rh-r" data-side="r" title="Потяните, чтобы задать ширину"></div><div class="rh-label" id="rhl"></div>
@@ -1094,9 +1166,43 @@ function fitOne(mc){
   cols.map((_,i)=>i).sort((a,b)=>nat[a]-nat[b]).forEach(i=>{ const sh=L/R; w[i]=Math.min(nat[i],sh); L-=w[i]; R--; });
   cols.forEach((c,i)=>c.style.width=w[i]+'px');
 }
+function fitTileLists(root){
+  if(!root) return;
+  const lists=[...root.querySelectorAll('.kb-card .t-list .t-more')].map(button=>{
+    const list=button.parentElement;
+    const links=[...list.querySelectorAll('.t-art')];
+    for(const link of links) link.hidden=false;
+    button.hidden=false;
+    return {list,links,button};
+  });
+
+  // Браузер уже перенёс ссылки с учётом шрифта, ширины и промежутков.
+  // Сначала измеряем все плитки, затем убираем лишние элементы за один проход.
+  for(const entry of lists){
+    const {list,links,button}=entry;
+    const bounds=list.getBoundingClientRect();
+    const boxes=links.map(link=>link.getBoundingClientRect());
+    const starts=[];
+    boxes.forEach((box,i)=>{ if(Math.abs(box.left-bounds.left)<.1) starts.push(i); });
+    entry.overflow=starts.length>3;
+    if(!entry.overflow||button.getAttribute('aria-expanded')==='true') continue;
+    const gap=parseFloat(getComputedStyle(list).columnGap)*SCALE;
+    const right=bounds.right-button.getBoundingClientRect().width-gap;
+    let end=starts[3];
+    // Если кнопка не помещается, оставляем ей третью строку целиком.
+    while(end>starts[2]&&boxes[end-1].right>right) end--;
+    entry.end=end;
+  }
+  for(const {list,links,button,overflow,end} of lists){
+    button.hidden=!overflow;
+    if(end!==undefined) for(let i=end;i<links.length;i++) links[i].hidden=true;
+    if(list.closest('.pvp')) button.dataset.act='preview-more';
+  }
+}
 function updateViewport(){
   fitCols();
   const vp=$('vp'),ex=$('exp');
+  fitTileLists(vp);
   if(vp&&ex){ const over=vp.scrollHeight>vp.clientHeight+1, fx=S.set.height==='fixed';
     vp.classList.toggle('clip',over&&!S.expanded); ex.style.display=fx&&(over||S.expanded)?'flex':'none'; ex.classList.toggle('up',S.expanded); }
 }
@@ -1129,21 +1235,23 @@ function applySel(){
     const el=wd.querySelector(`.txt[data-id="${S.sel.id}"]`);
     if(!el){ S.sel={type:'widget'}; return applySel(); }
     el.classList.add('tsel');
-    if(viewMode()!=='tiles') wd.querySelectorAll(`.txt[data-role="${S.sel.role}"]`).forEach(e=>{ if(e!==el) e.classList.add('same'); });
+    wd.querySelectorAll(`.txt[data-role="${S.sel.role}"]`).forEach(e=>{ if(e!==el) e.classList.add('same'); });
     fillTtb(); ttb.classList.add('show');
     // position relative to wrap via offsets (transform-safe)
     let x=0,y=0,n=el; const wrap=$('wrap'); while(n&&n!==wrap){ x+=n.offsetLeft; y+=n.offsetTop; n=n.offsetParent; }
     const maxX=wrap.offsetWidth-ttb.offsetWidth; ttb.style.left=Math.max(0,Math.min(x-2,maxX))+'px'; ttb.style.top=(y-46)+'px';
   }
   if($('wGear')) $('wGear').classList.toggle('on',S.settingsOpen);
-  renderPg(); if(viewMode()==='tiles'||!(S.sel&&S.sel.type==='text')){ if(S.fp){ S.fp=false; renderFp(); } if(S.cp){ S.cp=false; renderCp(); } } placeFp();
+  renderPg();
+  if(S.sel?.type!=='text'){
+    S.fp=S.cp=false;
+    S.fpSnap=S.cpSnap=null;
+    renderFp(); renderCp();
+  }
+  placeFp();
 }
 function fillTtb(){ const r=S.sel.role; $('tHide').title=r==='title'?'Убрать заголовок':'Скрыть из оглавления';
-  if(viewMode()==='tiles'){
-    document.querySelector('#ttb [data-act="t-more"]').style.display=r==='title'?'':'none';
-    return;
-  }
-  const t=S.txt[r],st=stOf(r); $('tStyle').textContent=st.name; $('tFont').classList.toggle('on',S.fp); document.querySelector('#ttb .tcolor').classList.toggle('on',S.cp); $('tAlign').innerHTML=I[{left:'alL',center:'alC',right:'alR'}[st.align]]; $('tColor').style.background=t.color; }
+  const st=stOf(r); $('tStyle').textContent=st.name; $('tFont').classList.toggle('on',S.fp); document.querySelector('#ttb .tcolor').classList.toggle('on',S.cp); $('tAlign').innerHTML=I[{left:'alL',center:'alC',right:'alR'}[st.align]]; $('tColor').style.background=textColor(r); }
 
 /* ================= окно цвета фона ================= */
 let BGW={open:false,anchor:null,snap:null,fmt:'HEX'};
@@ -1192,33 +1300,33 @@ function renderFp(){
     <div class="clouds">
       <div class="cloud" style="gap:8px">
         <div class="fp-r1"><button class="fsel" data-act="fp-font"><span style="font-family:${fontStack(st.font)}">${esc(st.font)}</span><i>${I.chevD}</i></button>
-          <div class="inp" style="width:52px"><div class="val"><input id="fpSize" type="number" min="8" max="96" value="${st.size}"></div><div class="ln"></div></div></div>
+          <div class="inp" style="width:52px"><div class="val"><input id="fpSize" type="number" min="8" max="96" value="${textSize(S.sel.role)}"></div><div class="ln"></div></div></div>
         <div class="fp-deco">${deco.map(d=>`<button class="${st[d[0]]?'on':''}" data-act="fp-deco" data-k="${d[0]}" style="${d[2]}">${d[1]}</button>`).join('')}</div>
       </div>
       <div class="cloud" style="gap:8px">
         <div class="fp-l"><span class="lbl">Высота строки</span><div class="inp sm2"><div class="val"><input id="fpLh" type="number" min="8" max="120" placeholder="auto" value="${st.lh??''}"><span class="u">px</span></div><div class="ln"></div></div></div>
         <div class="fp-l"><span class="lbl">Интервал</span><div class="inp sm2"><div class="val"><input id="fpLs" type="number" min="-5" max="20" step="0.5" value="${st.ls||0}"><span class="u">px</span></div><div class="ln"></div></div></div>
-        <div class="fp-l"><span class="lbl">Отступы</span><div class="inp sm"><div class="val">${I.hor}<input id="fpPh" type="number" min="0" max="40" value="${st.padH}"></div><div class="ln"></div></div><div class="inp sm" style="margin-left:4px"><div class="val">${I.vert}<input id="fpPv" type="number" min="0" max="40" value="${st.padV}"></div><div class="ln"></div></div><button class="fp-link ${S.padLink?'on':''}" data-act="fp-link" title="Одинаковые отступы">${I.link}</button></div>
+        <div class="fp-l"><span class="lbl">Отступы</span><div class="inp sm"><div class="val">${I.hor}<input id="fpPh" type="number" min="0" max="40" value="${st.padH}"></div><div class="ln"></div></div><div class="inp sm" style="margin-left:4px"><div class="val">${I.vert}<input id="fpPv" type="number" min="0" max="40" value="${st.padV}"></div><div class="ln"></div></div><button class="fp-link ${textProfile().padLink?'on':''}" data-act="fp-link" title="Одинаковые отступы">${I.link}</button></div>
       </div>
     </div>`;
   const num=(id,fn)=>{ const e=$(id); e.oninput=()=>{ fn(e.value); renderDoc(); placeFp(); }; };
-  num('fpSize',v=>{ if(+v>=8) st.size=+v; });
+  num('fpSize',v=>{ if(+v>=8){ st.size=+v; st.customSize=true; } });
   num('fpLh',v=>{ st.lh=v===''?null:Math.max(8,+v); });
   num('fpLs',v=>{ st.ls=+v||0; });
-  num('fpPh',v=>{ st.padH=Math.max(0,+v||0); if(S.padLink){ st.padV=st.padH; $('fpPv').value=st.padV; } });
-  num('fpPv',v=>{ st.padV=Math.max(0,+v||0); if(S.padLink){ st.padH=st.padV; $('fpPh').value=st.padH; } });
+  num('fpPh',v=>{ st.padH=Math.max(0,+v||0); if(textProfile().padLink){ st.padV=st.padH; $('fpPv').value=st.padV; } });
+  num('fpPv',v=>{ st.padV=Math.max(0,+v||0); if(textProfile().padLink){ st.padH=st.padV; $('fpPh').value=st.padH; } });
   placeFp();
 }
 function renderCp(){
   const cp=$('cp'); const show=S.cp&&S.sel&&S.sel.type==='text'&&$('widget');
   cp.classList.toggle('show',!!show); if(!show) return;
-  const c=S.txt[S.sel.role].color;
+  const c=textColor(S.sel.role);
   cp.innerHTML=`<div class="cp-head"><div class="cp-h1"><span class="cp-t">Текст</span><span class="cp-pill" style="background:${c}"></span><span class="sp"></span>
       <button class="ib eyed" data-act="cp-custom" title="Пипетка: свой цвет">${I.eyed}</button><button class="ib reset" data-act="cp-reset" title="Сбросить">${I.reset}</button>
       <span class="cp-cmds"><button class="ib done" data-act="cp-ok" title="Сохранить">${I.check}</button><button class="ib close" data-act="cp-cancel" title="Закрыть">${I.close}</button></span></div></div>
     <div class="cp-body"><div class="cp-in">${COLORS.map(x=>`<button class="cp-sw ${x.toLowerCase()===c.toLowerCase()?'on':''}" data-act="cp-pick" data-c="${x}" style="background:${x}" title="${x}"></button>`).join('')}<button class="cp-plus" data-act="cp-custom" title="Свой цвет">${I.plus}</button></div></div>
     <input type="color" id="cpInput" class="cp-native">`;
-  const inp=$('cpInput'); inp.oninput=()=>{ S.txt[S.sel.role].color=inp.value; renderDoc(); cp.querySelector('.cp-pill').style.background=inp.value; };
+  const inp=$('cpInput'); inp.oninput=()=>{ textProfile().roles[S.sel.role].color=inp.value; renderDoc(); cp.querySelector('.cp-pill').style.background=inp.value; };
   placeFp();
 }
 function placeFp(){
@@ -1239,6 +1347,7 @@ function renderInfo(){
   c.innerHTML=
     G.map(g=>`<p class="c-title">${g.t}</p>`+g.rows.map(r=>`<div class="c-row"><span>${r[0]}</span><i></i></div><div class="pv">${pv(r[1],g.h)}</div>`).join('')).join('');
   fitCols();
+  fitTileLists(c);
   c.querySelectorAll('.pv-w').forEach(b=>{ const v=b.querySelector('.pvp'), e=b.querySelector('.pexp'); if(!e) return; const over=v.scrollHeight>v.clientHeight+1; v.classList.toggle('clip',over); e.style.display=over?'flex':'none'; });
 }
 
@@ -1271,7 +1380,7 @@ function renderPg(){
           <div class="lookup" data-act="s-loc"><div class="ct"><div class="tw">${S.location?`<span class="v">${esc(DATA[S.location].name)}</span><span class="x" data-act="s-loc-clear" title="Очистить">${I.x12}</span>`:`<span class="p">Текущее расположение</span>`}</div><span class="sel">${I.lookup}</span></div><div class="ln"></div></div>
           <button class="info" data-act="s-info" title="Подробнее">${I.info}</button>
         </div>
-        ${viewMode()==='tiles'?'':`<div class="row" style="gap:4px"><span class="lbl">Вложенность</span><button class="sw ${s.nesting?'on':''}" data-act="s-nest"></button></div>`}
+        <div class="row" style="gap:4px"><span class="lbl">Вложенность</span><button class="sw ${s.nesting?'on':''}" data-act="s-nest" role="switch" aria-label="Вложенность" aria-checked="${s.nesting}"></button></div>
       </div>
       ${viewMode()==='tiles'?'':`<div class="cloud">
         ${viewMode()==='links'?`<div class="cap">колонки</div>
@@ -1284,14 +1393,14 @@ function renderPg(){
         </div>
       </div>`}
       <div class="cloud"><div class="row"><span class="lbl">Высота</span><span style="flex:1"><span class="link" data-act="s-layer-size">${s.height==='fill'?'Заполнить':s.fixedH+' px'}</span></span><button class="arrowbtn" data-act="s-layer-size" title="Размер">${I.chevR}</button></div></div>
-      <div class="cloud"><div class="row"><span class="lbl">Заголовок</span><span data-act="s-title" style="cursor:pointer">${s.title?`<span class="cbtn" style="background:${S.txt.title.color}"></span>`:circleBtn(null)}</span></div></div>
+      <div class="cloud"><div class="row"><span class="lbl">Заголовок</span><span data-act="s-title" style="cursor:pointer">${s.title?`<span class="cbtn" style="background:${textProfile().roles.title.color}"></span>`:circleBtn(null)}</span></div></div>
     </div>`;
 }
 function layBtn(v,name){
-  const mini = v==='even'
-    ? `<div class="mr">${[[1,1,.5],[.8,1,.6],[.5,1,.7]].map(r=>`<div class="mc" style="flex:1">${r.map(x=>`<b style="width:${x*100}%"></b>`).join('')}</div>`).join('')}</div><div class="mr">${[[.6,1],[.4,.9],[1,.6]].map(r=>`<div class="mc" style="flex:1">${r.map(x=>`<b style="width:${x*100}%"></b>`).join('')}</div>`).join('')}</div>`
-    : `<div class="mr"><div class="mc" style="flex:1"><b></b><b></b><b style="width:42%"></b></div><div class="mc" style="width:31px"><b style="width:94%"></b><b style="width:54%"></b><b></b></div><div class="mc" style="width:28px"><b style="width:40%"></b><b style="width:65%"></b><b style="width:89%"></b></div></div><div class="mr"><div class="mc" style="flex:1"><b style="width:32%"></b><b style="width:23%"></b><b style="width:42%"></b></div><div class="mc" style="width:31px"><b style="width:75%"></b></div><div class="mc" style="width:28px"><b></b><b style="width:67%"></b></div></div>`;
-  return `<button class="lay ${S.set.layout===v?'on':''}" data-act="s-lay" data-v="${v}"><span class="nm">${name}</span><div class="mini">${mini}</div></button>`;
+  const active=S.set.layout===v;
+  return `<button class="lay ${active?'on':''}" data-act="s-lay" data-v="${v}" aria-pressed="${active}">
+    <span class="nm">${name}</span><span class="mini" aria-hidden="true">${'<i></i>'.repeat(6)}</span>
+  </button>`;
 }
 function numInp(k,v,ic){ return `<div class="inp sm"><div class="val">${I[ic]}<input data-k="${k}" type="number" min="0" max="40" value="${v}"></div><div class="ln"></div></div>`; }
 function bindSizeInputs(){
@@ -1357,13 +1466,12 @@ function renderEd(){
   const ed=$('ed'), key=EDSC_KEY(); if(EDSC===key && ed.firstChild) return; EDSC=key;
   const keep=[$('doc'),$('fp'),$('cp'),$('pg')]; keep.forEach(n=>n.remove());
   const P1='В этой базе знаний собраны спецификации стандартных компонентов, компонентов для конструктора и описания тех. решений. Также здесь можно найти полезные материалы для проектировщиков: правила отрисовки макетов, руководства по работе со шрифтами, иконками и иллюстрациями.';
-  const P2='Материалы рассчитаны на три основные роли:<br>Проектировщики интерфейсов - получат готовые правила построения макетов, типографику, сетки и примеры использования компонентов в реальных сценариях.<br>Разработчики фронтенда - найдут подробные описания API, переменных окружения, механизмов работы приложений и инструкции по интеграции.<br>Менеджеры и аналитики - смогут свериться с актуальными возможностями системы, понять ограничения и согласовать требования с командой.<br>База знаний живет и обновляется вместе с фреймворком, поэтому все материалы актуальны для последней версии.';
   const P3='База знаний создана для того, чтобы сделать работу команды более слаженной и эффективной. Она содержит не только технические сведения, но и описание ценностей, которых мы придерживаемся в процессе создания цифровых продуктов.<br>Мы приглашаем всех участников проекта вносить свой вклад в развитие этой базы - дополнять, уточнять и предлагать изменения.';
   if(S.sc==='view'){
     ed.innerHTML=`<div class="v-wrap"><div class="v-card"><div class="v-scroll" id="vScroll">
       <div class="v-hd"><span class="v-hdt">${KB_TITLE}</span><span class="sp"></span>
         <div class="v-icos"><button class="v-ib" data-act="noop" title="Скопировать ссылку">${I.vLink}</button><button class="v-ib" data-act="ed-edit" title="Редактировать">${I.vPen}</button><button class="v-ib" data-act="noop" title="Еще">${I.vDots}</button></div></div>
-      <div class="v-art" id="edCol">${KB_HEADER}<p class="ed-p">${P1}</p><p class="ed-p">${P2}</p><div id="slot"></div><p class="ed-p">${P3}</p>
+      <div class="v-art" id="edCol">${KB_HEADER}<p class="ed-p">${P1}</p><div id="slot"></div><p class="ed-p">${P3}</p>
         <div class="v-foot"><span>${I.vHeart}</span><span>${I.vCom}</span><span class="v-eye">${I.vEye}131</span></div></div>
       <div class="v-next"><h1 class="v-h1">Интерфейсный фреймворк. Контролы</h1><h2 class="v-h2">Введение</h2>
         <p class="ed-p">Данная статья открывает раздел, посвящённый единому интерфейсному фреймворку и стандартизации контролов (элементов управления). Материал адресован проектировщикам, разработчикам интерфейсов, тестировщикам и всем участникам процесса создания цифровых продуктов в периметре компании.</p>
@@ -1373,7 +1481,7 @@ function renderEd(){
       <button class="hs" style="left:1512px;top:7px;width:30px;height:30px" data-act="ed-done" title="Сохранить и закрыть"></button>
       <button class="hs" style="left:1557px;top:7px;width:30px;height:30px" data-act="ed-done" title="Закрыть"></button>
       <button class="hs add ${S.sc==='store'?'on':''}" style="left:1557px;top:50px;width:32px;height:32px" data-act="ed-store" title="Виджеты"></button>
-      <div class="ed-page"><div class="ed-col" id="edCol"><p class="ed-p">${P1}</p><p class="ed-p">${P2}</p><div id="slot"></div>${S.inserted?`<p class="ed-p">${P3}</p>`:''}</div></div>
+      <div class="ed-page"><div class="ed-col" id="edCol"><p class="ed-p">${P1}</p><div id="slot"></div>${S.inserted?`<p class="ed-p">${P3}</p>`:''}</div></div>
       ${S.palOpen&&!S.inserted?palHTML():''}${S.sc==='store'?storeHTML():''}${S.secOpen?secHTML():''}</div>`;
   }
   $('slot').appendChild(keep[0]); const col=$('edCol'); col.appendChild(keep[1]); col.appendChild(keep[2]);
@@ -1447,8 +1555,94 @@ function placeEnvPg(){ const pg=$('pg'); if(!pg.classList.contains('show')) retu
   pg.style.position='absolute'; pg.style.left='24px'; pg.style.top=Math.max(100,Math.min(y-130, 900-pg.offsetHeight-16))+'px'; pg.style.zIndex=11; }
 
 /* ================= right panel sync ================= */
+function layoutIcon(key){
+  // Упрощённые схемы компоновок для системной панели.
+  const rect=(x,y,w,h,opacity=1,rx=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" opacity="${opacity}"/>`;
+  const paper=(x,y,w,h)=>rect(x,y,w,h,.13,3);
+  const icon=(x,y,w)=>rect(x,y,w,w,.52,2);
+  const line=(x,y,w)=>rect(x,y,w,2,.56);
+  const pair=(horizontal,draw)=>[0,1].map(i=>draw(i*(horizontal?28:20),i)).join('');
+  let shape;
+  switch(key){
+    case 'header':
+      // Как в меню «Вид», пять широких плиток с логотипом над заголовком.
+      shape=[15,11,13,18,14].map((width,i)=>{
+        const x=(i%2)*27, y=Math.floor(i/2)*12.5;
+        return rect(x,y,25,11,.13,2)+rect(x+2.5,y+1.5,4,4,.52,1)+rect(x+2.5,y+7,width,2);
+      }).join('');
+      break;
+    case 'narrow':
+      shape=pair(false,(y,i)=>paper(0,y,52,16)+icon(4,y+3,10)+rect(18,y+6.5,i?21:28,3));
+      break;
+    case 'logo':
+      shape=pair(true,(x,i)=>paper(x,0,24,36)+icon(x+4,4,8)+rect(x+4,15,i?12:16,3)+line(x+4,21,16)+line(x+4,25,i?15:11)+line(x+4,29,i?9:14));
+      break;
+    case 'illustrated':
+      shape=pair(false,(y,i)=>paper(0,y,52,16)+icon(37,y+2.5,11)+rect(4,y+3,i?18:24,3)+line(4,y+8,i?27:19)+line(4,y+11,i?22:26));
+      break;
+    case 'links':
+    case 'rule':
+      shape=pair(true,(x,i)=>{
+        const start=x+(key==='links'?4:2);
+        return (key==='links'?paper(x,0,24,36):rect(start,2,8,2))+
+          rect(start,8,i?12:16,3)+line(start,16,16)+line(start,21,i?17:11)+line(start,26,i?10:14);
+      });
+      break;
+    case 'tags':
+      shape=paper(0,0,52,36)+pair(false,(y,i)=>rect(4,y+3,i?22:30,3)+
+        rect(4,y+9,12,4,.56,2)+rect(18,y+9,i?11:15,4,.56,2)+rect(i?31:35,y+9,i?17:13,4,.56,2));
+      break;
+    case 'accordion':
+      shape=rect(0,0,52,1,.27)+rect(0,23,52,1,.27)+rect(0,35,52,1,.27)+
+        '<path d="M1 5l2 2 2-2M2 28l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+        rect(9,5,36,3)+line(13,12,30)+line(13,17,22)+rect(9,28,29,3);
+      break;
+  }
+  return `<svg viewBox="0 0 52 36" fill="currentColor" aria-hidden="true">${shape}</svg>`;
+}
+function initLayoutSwitches(){
+  const panel=$('rViews');
+  panel.innerHTML=['Плитка','Список'].map(group=>{
+    const options=Object.keys(TOC_VIEWS).filter(key=>viewLabel(key)===group).map(key=>{
+      const name=esc(TOC_VIEWS[key].label);
+      return `<label class="r-view" title="${name}"><input type="radio" name="toc-appearance" value="${key}" aria-label="${name}">${layoutIcon(key)}</label>`;
+    });
+    return `<div class="r-view-group" role="group" aria-label="${group}">
+      <div class="r-view-head">${group}<span></span></div>
+      <div class="r-view-row">${options.join('')}</div>
+    </div>`;
+  }).join('');
+  panel.addEventListener('change',e=>applyView(e.target.value));
+  panel.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown') return;
+    e.preventDefault();
+    const rows=panel.querySelectorAll('.r-view-row');
+    const index=[...e.target.closest('.r-view-row').querySelectorAll('input')].indexOf(e.target);
+    const next=rows[rows[0].contains(e.target)?1:0].querySelectorAll('input')[index];
+    next.focus();
+    next.click();
+  });
+}
+function syncLayoutSwitches(key=S.set.appearance){
+  const panel=$('rViews');
+  panel.hidden=S.deleted||(!S.env?S.view==='store':!S.inserted||S.sc==='selector');
+  const current=panel.querySelector(`input[value="${key}"]`);
+  current.checked=true;
+  panel.querySelectorAll('.r-view-head span').forEach(span=>{
+    span.textContent=span.closest('.r-view-group').contains(current)?TOC_VIEWS[key].label:'';
+  });
+}
+function applyView(key){
+  if(key===S.set.appearance){ closePop(); return; }
+  S.set=settingsFor(key);
+  // Смена компоновки не отменяется при закрытии окна настроек виджета.
+  if(S.snapshot) S.snapshot.set=settingsFor(key,S.snapshot.set);
+  if(S.sel) selWidget();
+  if(BGW.open) closeBgw();
+  render();
+}
 function syncRight(){
-  $('rNest').closest('.wcard').hidden=viewMode()==='tiles';
+  syncLayoutSwitches();
   $('rBg1').closest('.wcard').hidden=viewMode()==='tiles';
   $('rLay').hidden=viewMode()!=='links';
   $('rScen').style.display=S.env?'':'none'; $('rOpts').style.display=(S.env||S.view==='store')?'none':'flex';
@@ -1485,6 +1679,7 @@ function closePop(){
 }
 function previewView(key){
   popA.textContent=viewLabel(key);
+  syncLayoutSwitches(key);
   $('vp').innerHTML=tocContent(key);
   updateViewport();
 }
@@ -1492,12 +1687,7 @@ function openViewMenu(button){
   let draft=S.set.appearance;
   openPop(button,viewMenuHTML(),(value,item)=>{
     if(value==='close'||value==='apply'){
-      if(value==='apply'&&draft!==S.set.appearance){
-        S.set=settingsFor(draft);
-        // Изменение из тулбара сохраняется независимо от окна настроек.
-        if(S.snapshot) S.snapshot.set=settingsFor(draft,S.snapshot.set);
-        render();
-      }else closePop();
+      if(value==='apply') applyView(draft); else closePop();
       $('viewPicker')?.focus({preventScroll:true});
       return;
     }
@@ -1556,7 +1746,7 @@ function setView(v){
   S.view=v; S.expanded=false; S.deleted=false; S.openSecs.clear(); S.hidden.clear(); S.layer='main';
   if(v==='typical'){ S.location='std'; S.set.nesting=viewDefaults(S.set.appearance).nesting; }
   if(v==='max'){ S.set.nesting=true; S.location=S.amount==='less'?'hr':'std'; }
-  if(v==='empty'){ S.location=null; S.set={...clone(DEF_SET),...viewDefaults(S.set.appearance),appearance:S.set.appearance,profiles:S.set.profiles,tileFills:S.set.tileFills}; S.txt=clone(DEF_TXT); }
+  if(v==='empty'){ S.location=null; S.set={...clone(DEF_SET),...viewDefaults(S.set.appearance),appearance:S.set.appearance,profiles:S.set.profiles,tileFills:S.set.tileFills}; }
   selWidget(); S.settingsOpen=true; S.snapshot=null; if(S.env) envFromView(); render();
 }
 function chooseLoc(k){ S.location=k; S.hidden.clear(); S.openSecs.clear(); S.expanded=false; if(S.view==='empty') S.view='typical'; render(); toast(`Оглавление собрано по папке "${DATA[k].name}"`); }
@@ -1613,30 +1803,39 @@ const ACT={
   'w-restore':()=>{ S.deleted=false; selWidget(); S.settingsOpen=true; render(); },
   'w-more':el=>{ const n=S.hidden.size;
     openPop(el,`<div class="mi" data-v="reset">Сбросить оформление текста</div><div class="mi ${n?'':'dis'}" data-v="unhide">Показать скрытые пункты${n?' ('+n+')':''}</div>`,v=>{
-      if(v==='reset'){ S.txt=clone(DEF_TXT); render(); } if(v==='unhide'){ S.hidden.clear(); render(); } }); },
+      if(v==='reset'){ S.textProfiles[S.set.appearance]=newTextProfile(); render(); } if(v==='unhide'){ S.hidden.clear(); render(); } }); },
   /* toolbar текста */
   't-up':()=>{ S.fp=false; S.cp=false; renderCp(); selWidget(); render(); },
   't-style':el=>{ const r=S.sel.role;
-    const row=([k,s])=>`<div class="sp-row ${S.txt[r].style===k?'on':''}" data-v="${k}"><span class="sp-dot"></span><span class="sp-t" style="font-family:${fontStack(s.font)};font-size:${Math.min(s.size,32)}px;font-weight:${s.bold?600:400};font-style:${s.italic?'italic':'normal'}">${esc(s.name)}</span></div>`;
-    const E=Object.entries(S.styles);
+    const {roles,styles}=textProfile();
+    const row=([k,s])=>{
+      const active=roles[r].style===k;
+      const size=active?textSize(r):s.size;
+      return `<div class="sp-row ${active?'on':''}" data-v="${k}"><span class="sp-dot"></span><span class="sp-t" style="font-family:${fontStack(s.font)};font-size:${Math.min(size,32)}px;font-weight:${s.bold?600:400};font-style:${s.italic?'italic':'normal'}">${esc(s.name)}</span></div>`;
+    };
+    const E=Object.entries(styles);
     const html=`<div class="sp-card">${E.filter(e=>e[1].group==='base').map(row).join('')}<div class="sp-grp"><span>Оглавление</span><i></i></div>${E.filter(e=>e[1].group==='toc').map(row).join('')}${E.some(e=>e[1].group==='my')?`<div class="sp-grp"><span>Мои стили</span><i></i></div>${E.filter(e=>e[1].group==='my').map(row).join('')}`:''}</div>`;
-    openPop(el,html,v=>{ S.txt[r].style=v; render(); if(S.fp) renderFp(); },'stylepop'); },
-  't-font':()=>{ S.cp=false; renderCp(); if(S.fp){ S.fp=false; } else { S.fp=true; S.fpSnap={key:S.txt[S.sel.role].style,def:clone(stOf(S.sel.role))}; } closePop(); renderFp(); applySel(); },
+    openPop(el,html,v=>{ roles[r].style=v; render(); if(S.fp) renderFp(); },'stylepop'); },
+  't-font':()=>{ S.cp=false; renderCp(); if(S.fp){ S.fp=false; } else { S.fp=true; S.fpSnap={key:textProfile().roles[S.sel.role].style,def:clone(stOf(S.sel.role))}; } closePop(); renderFp(); applySel(); },
   't-align':el=>{ const st=stOf(S.sel.role);
     openPop(el,`<div class="fmt">${[['left','alL','По левому краю'],['center','alC','По центру'],['right','alR','По правому краю']].map(a=>`<button data-v="${a[0]}" class="${st.align===a[0]?'on':''}" title="${a[2]}">${I[a[1]]}</button>`).join('')}</div>`,v=>{ st.align=v; render(); if(S.fp) renderFp(); }); },
   't-gear':()=>{ S.fp=false; selWidget(); S.settingsOpen=true; S.layer='main'; render(); },
-  't-color':()=>{ if(S.cp){ S.cp=false; } else { S.cp=true; S.fp=false; renderFp(); S.cpSnap=S.txt[S.sel.role].color; } closePop(); renderCp(); applySel(); },
+  't-color':()=>{ if(S.cp){ S.cp=false; } else { S.cp=true; S.fp=false; renderFp(); S.cpSnap=textProfile().roles[S.sel.role].color; } closePop(); renderCp(); applySel(); },
   't-hide':()=>{ const {role}=S.sel, id=S.sel.sectionId||S.sel.id;
     if(role==='title'){ S.set.title=false; selWidget(); render(); toast('Заголовок убран','Вернуть',()=>{ S.set.title=true; render(); }); return; }
     if(id.startsWith('ph-')){ toast('Это заглушка: выберите папку, и в оглавлении появятся настоящие разделы'); return; }
     S.hidden.add(id); selWidget(); render(); toast(role==='section'?'Раздел скрыт из оглавления':'Статья скрыта из оглавления','Вернуть',()=>{ S.hidden.delete(id); render(); }); },
   't-more':el=>{ const r=S.sel.role;
-    if(viewMode()==='tiles'){
-      if(r==='title') openPop(el,'<div class="mi" data-v="edit">Изменить текст</div>',()=>{closePop(); editTitle();});
-      return;
-    }
     openPop(el,`<div class="mi" data-v="reset">Сбросить оформление</div>${r==='title'?'<div class="mi" data-v="edit">Изменить текст</div>':''}`,v=>{
-      if(v==='reset'){ const k=S.txt[r].style; if(DEF_STYLES[k]) S.styles[k]=clone(DEF_STYLES[k]); S.txt[r].color=DEF_TXT[r].color; render(); if(S.fp) renderFp(); } if(v==='edit'){ closePop(); editTitle(); } }); },
+      if(v==='reset'){
+        const {roles,styles}=textProfile();
+        roles[r]=clone(DEF_TXT[r]);
+        const key=roles[r].style;
+        styles[key]=clone(DEF_STYLES[key]);
+        render(); if(S.fp) renderFp();
+      }
+      if(v==='edit'){ closePop(); editTitle(); }
+    }); },
   /* окно цвета фона */
   'bw-pick':el=>{ const [K,KA]=BK(); Object.assign(colorTarget(),{[K]:el.dataset.c,[KA]:+el.dataset.a||100}); applyBg(); },
   'bw-ok':()=>{
@@ -1648,29 +1847,35 @@ const ACT={
     closeBgw(); render();
   },
   'bw-cancel':()=>{ if(BGW.tg!=='tile'&&BGW.snap) Object.assign(S.set,BGW.snap); closeBgw(); render(); },
-  'bw-reset':()=>{ const [K,KA]=BK(); Object.assign(colorTarget(),{[K]:BGW.tg==='tile'?BGW.base:DEF_SET[K],[KA]:100}); applyBg(); },
+  'bw-reset':()=>{ const [K,KA]=BK(); Object.assign(colorTarget(),{[K]:BGW.tg==='tile'?BGW.base:viewDefaults(S.set.appearance)[K],[KA]:100}); applyBg(); },
   'bw-eyed':()=>{ $('bwNative').click(); },
   'bw-fmt':()=>{ BGW.fmt=BGW.fmt==='HEX'?'RGB':'HEX'; renderBgw(); },
   'bw-pin':()=>{ const c=(colorTarget()[BK()[0]]||'').toLowerCase(); if(!c) return; const PL=BGW.tg==='border'?BD_MY:BG_PAL; if(PL.includes(c)){ toast('Этот цвет уже есть в палитре'); return; } PL.push(c); renderBgw(); toast('Цвет '+c.toUpperCase()+' закреплен в палитре'); },
   'bw-copy':()=>{ const c=colorTarget()[BK()[0]]; const v=c?(BGW.fmt==='HEX'?c.toUpperCase():hexToRgb(c)):''; try{ navigator.clipboard.writeText(v).then(()=>toast('Код цвета скопирован: '+v),()=>toast(v)); }catch(e){ toast(v); } },
   /* окно цвета */
-  'cp-pick':el=>{ S.txt[S.sel.role].color=el.dataset.c; renderDoc(); renderCp(); },
+  'cp-pick':el=>{ textProfile().roles[S.sel.role].color=el.dataset.c; renderDoc(); renderCp(); },
   'cp-ok':()=>{ S.cp=false; S.cpSnap=null; renderCp(); applySel(); },
-  'cp-cancel':()=>{ if(S.cpSnap) S.txt[S.sel.role].color=S.cpSnap; S.cp=false; S.cpSnap=null; render(); renderCp(); },
-  'cp-reset':()=>{ S.txt[S.sel.role].color=DEF_TXT[S.sel.role].color; renderDoc(); renderCp(); },
-  'cp-custom':()=>{ const i=$('cpInput'); i.value=S.txt[S.sel.role].color; i.click(); },
+  'cp-cancel':()=>{ if(S.cp) textProfile().roles[S.sel.role].color=S.cpSnap; S.cp=false; S.cpSnap=null; render(); renderCp(); },
+  'cp-reset':()=>{ textProfile().roles[S.sel.role].color=DEF_TXT[S.sel.role].color; renderDoc(); renderCp(); },
+  'cp-custom':()=>{ const i=$('cpInput'); i.value=textColor(S.sel.role); i.click(); },
   /* окно шрифта (по кнопке T) */
   'fp-back':()=>{ S.fp=false; renderFp(); applySel(); },
   'fp-ok':()=>{ S.fp=false; S.fpSnap=null; renderFp(); applySel(); },
-  'fp-cancel':()=>{ if(S.fpSnap) S.styles[S.fpSnap.key]=S.fpSnap.def; S.fp=false; S.fpSnap=null; render(); renderFp(); },
-  'fp-reset':()=>{ const k=S.txt[S.sel.role].style; if(DEF_STYLES[k]) S.styles[k]=clone(DEF_STYLES[k]); else if(S.fpSnap) S.styles[k]=clone(S.fpSnap.def); render(); renderFp(); },
-  'fp-save':()=>{ const r=S.sel.role, src=stOf(r); S.myN++; const k='my'+S.myN; S.styles[k]=Object.assign(clone(src),{name:'Мой стиль '+S.myN,group:'my'}); S.txt[r].style=k; S.fpSnap={key:k,def:clone(S.styles[k])}; render(); renderFp(); toast(`Сохранено как новый стиль "Мой стиль ${S.myN}"`); },
+  'fp-cancel':()=>{ if(S.fpSnap) textProfile().styles[S.fpSnap.key]=S.fpSnap.def; S.fp=false; S.fpSnap=null; render(); renderFp(); },
+  'fp-reset':()=>{ const k=textProfile().roles[S.sel.role].style; if(DEF_STYLES[k]) textProfile().styles[k]=clone(DEF_STYLES[k]); else if(S.fpSnap) textProfile().styles[k]=clone(S.fpSnap.def); render(); renderFp(); },
+  'fp-save':()=>{
+    const r=S.sel.role, profile=textProfile(), n=++profile.myN, key='my'+n;
+    profile.styles[key]={...clone(stOf(r)),size:textSize(r),name:'Мой стиль '+n,group:'my'};
+    profile.roles[r].style=key;
+    S.fpSnap={key,def:clone(profile.styles[key])};
+    render(); renderFp(); toast(`Сохранено как новый стиль "Мой стиль ${n}"`);
+  },
   'fp-font':el=>{ const st=stOf(S.sel.role);
     const h=()=>`<div class="sp-card fl">${FONTS.concat(S.moreFonts?MORE_FONTS:[]).map(f=>`<div class="sp-row ${st.font===f?'on':''}" data-v="${f}"><span class="sp-dot"></span><span class="sp-t" style="font-family:${fontStack(f)};font-size:14px">${f}</span></div>`).join('')}${S.moreFonts?'':'<div class="fl-more" data-v="__more"><span>•••</span></div>'}</div>`;
     openPop(el,h(),v=>{ if(v==='__more'){ S.moreFonts=true; pop.innerHTML=h(); return; } st.font=v; closePop(); render(); renderFp(); },'stylepop fontpop'); },
   'fp-deco':el=>{ const st=stOf(S.sel.role); st[el.dataset.k]=!st[el.dataset.k]; render(); renderFp(); },
   'fp-align':el=>ACT['t-align'](el),
-  'fp-link':()=>{ S.padLink=!S.padLink; const st=stOf(S.sel.role); if(S.padLink) st.padV=st.padH; render(); renderFp(); },
+  'fp-link':()=>{ textProfile().padLink=!textProfile().padLink; const st=stOf(S.sel.role); if(textProfile().padLink) st.padV=st.padH; render(); renderFp(); },
   /* содержимое */
   'more':el=>{
     const id=el.dataset.sec, keyboard=el.matches(':focus-visible');
@@ -1679,6 +1884,19 @@ const ACT={
     if(keyboard) $('vp').querySelector(`[data-sec="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
   },
   'unhide':()=>{ S.hidden.clear(); render(); },
+  'preview-more':button=>{
+    const viewport=button.closest('.pvp');
+    const expanded=button.getAttribute('aria-expanded')!=='true';
+    button.setAttribute('aria-expanded',String(expanded));
+    button.querySelector('span').textContent=expanded?'Свернуть':'Показать все';
+    fitTileLists(viewport);
+    const expander=viewport.nextElementSibling;
+    if(expander&&!expander.classList.contains('up')){
+      const over=viewport.scrollHeight>viewport.clientHeight+1;
+      viewport.classList.toggle('clip',over);
+      expander.style.display=over?'flex':'none';
+    }
+  },
   'preview-expand':button=>{
     const viewport=button.closest('.pv-w').querySelector('.pvp');
     const opening=button.getAttribute('aria-expanded')==='false';
@@ -1727,9 +1945,9 @@ document.addEventListener('click',e=>{
   if(S.view==='store') return;
   const wd=e.target.closest('#widget');
   if(wd){
-    const card=e.target.closest('[data-tile-key]');
-    if(card){ S.sel={type:'tile',id:card.dataset.tileKey,sectionId:card.querySelector('.t-sec').dataset.id,role:'section'}; closePop(); applySel(); return; }
     const t=e.target.closest('.txt');
+    const card=e.target.closest('[data-tile-key]');
+    if(card&&!t){ S.sel={type:'tile',id:card.dataset.tileKey,sectionId:card.querySelector('.t-sec').dataset.id,role:'section'}; closePop(); applySel(); return; }
     if(t){ if(!(S.sel&&S.sel.type==='text'&&S.sel.role===t.dataset.role)){ S.fp=false; renderFp(); S.cp=false; renderCp(); } S.sel={type:'text',role:t.dataset.role,id:t.dataset.id}; }
     else if(S.sel?.type!=='widget'){ selWidget(); S.settingsOpen=true; S.layer='main'; }
     closePop(); applySel(); return;
@@ -1787,7 +2005,7 @@ document.addEventListener('mousedown',e=>{
 });
 
 /* ================= init ================= */
-paintIcons(document); fit(); setView('typical');
+paintIcons(document); initLayoutSwitches(); fit(); setView('typical');
 // пересчитать ширины колонок, когда догрузится шрифт Inter (иначе ширины меряются по запасному шрифту)
 try{ document.fonts.ready.then(()=>afterRender()); document.fonts.addEventListener('loadingdone',()=>afterRender()); }catch(e){}
 </script>
