@@ -90,7 +90,8 @@ p{margin:0}
 .tile{border:var(--tile-line) var(--tile-color);border-width:var(--tile-width);padding:var(--tile-padding);box-shadow:var(--tile-shadow)}
 .t-sec{display:flex;align-items:center;min-width:0}
 .t-list{display:flex;flex-direction:column;gap:calc(var(--articleGap) + var(--article-extra));margin-top:var(--contentGap)}
-.t-art{display:flex;min-width:0}
+.t-art{display:flex;align-items:center;min-width:0}
+.t-sec,.t-art{overflow:hidden;flex-shrink:0}
 .t-sec span,.t-art span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .t-more{display:flex;align-items:center;gap:4px;padding-top:4px;color:var(--label);opacity:1;font-size:12px;cursor:pointer;width:max-content}
 .t-more:hover{color:var(--icon)}
@@ -276,8 +277,25 @@ kb-frame.single .v-next{display:none}
 .inp.sm2{width:56px}
 .inp.sm2 input{width:36px}
 .inp .u{color:var(--label);font-size:14px}
-.fp-link{position:absolute;right:0;top:0;width:24px;height:24px;display:grid;place-items:center;color:var(--icon);border-radius:4px}
-.fp-link.on{color:var(--accent)}
+.text-page .pg-head{padding-right:12px}
+.text-page .pg-head .ttl{font-size:16px}
+.text-page .pg-head.sub{padding-left:8px;gap:6px}
+.text-page .pg-cmds{gap:12px}
+.text-page .text-setting{display:flex;gap:8px;align-items:center;min-height:24px}
+.text-setting .link{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.text-setting .text-ink{width:24px;height:24px;flex:none;border-radius:50%}
+.text-setting .dot{display:block;width:24px;height:24px;border-radius:50%;border:1px solid var(--border)}
+.text-next{flex:none;display:grid;place-items:center;margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--pale);color:var(--icon)}
+.text-next:hover{background:#e8ebf2}
+.text-setting.size-setting{align-items:flex-start}
+.text-setting.size-setting .pge{flex:1}
+.text-page .fp-deco,.fpw .fp-deco{padding-top:0;gap:6px}
+.text-page .fp-deco button,.fpw .fp-deco button{width:28px;height:24px;font-size:16px}
+.text-page .fp-l .lbl,.fpw .fp-l .lbl{width:100px;flex:none}
+.text-pad{flex:1;min-width:0}
+.text-page :is(.text-next,.text-ink,.link,.fp-deco button):focus-visible{outline:2px solid var(--frame);outline-offset:2px}
+.text-page .text-reset{color:var(--label)}
+.text-page .text-reset:disabled{color:#ccc;cursor:default}
 .sp-grp{display:flex;align-items:center;gap:8px;padding:6px 8px 0;color:var(--label);font-size:12px}
 .sp-grp i{flex:1;height:1px;background:#eaeaea}
 .fontpop .sp-row{width:172px;min-height:28px;padding:5px 8px 5px 22px}
@@ -434,7 +452,8 @@ kb-frame.single .v-next{display:none}
 .image-settings-check input:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
 .image-settings-check:hover span{text-decoration:underline}
 .dswitch{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px;cursor:pointer}
-#rScenTitle{margin:0;padding:0 6px}
+#rScenTitle,#rSettingsTitle{margin:0;padding:0 6px}
+#rOpts #rSettingsTitle{height:24px;margin-bottom:2px;flex:none}
 .dswitch .a{color:#000}.dswitch .b{color:var(--label)}
 .dswitch.on .a{color:var(--label)}.dswitch.on .b{color:#000}
 .dsw{width:24px;height:16px;border-radius:8px;position:relative;background:var(--accent);flex:none}
@@ -623,7 +642,8 @@ kb-frame.single .v-next{display:none}
             <div class="radio" data-act="sc" data-v="edit"><span class="rb"><i></i></span><span class="rt">Редактирование</span></div>
             <div class="radio" data-act="sc" data-v="view"><span class="rb"><i></i></span><span class="rt">Просмотр</span></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px" id="rOpts">
+          <div style="display:flex;flex-direction:column;gap:4px" id="rOpts" role="group" aria-labelledby="rSettingsTitle">
+            <h2 class="cap" id="rSettingsTitle">Настройки виджета</h2>
             <div class="wcard"><div id="rContent"></div>
               <div id="rAmount"><div class="radio" data-act="r-amount" data-v="more"><span class="rb"><i></i></span><span class="rt">Больше</span></div><div class="radio" data-act="r-amount" data-v="less"><span class="rb"><i></i></span><span class="rt">Меньше</span></div></div>
             </div>
@@ -776,7 +796,7 @@ DATA.std.sections[0].shortName='Интерфейсный фреймворк';
 const LIMIT=5;
 
 /* ================= text styles ================= */
-const mkS=(name,size,bold,group)=>({name,group:group||'base',font:'Inter',size,bold,italic:false,underline:false,strike:false,align:'left',lh:null,ls:0,padH:0,padV:0});
+const mkS=(name,size,bold,group)=>({name,group:group||'base',font:'Inter',size,bold,italic:false,underline:false,strike:false,align:'left',lh:null,ls:0});
 const DEF_STYLES={
   h1:mkS('Заголовок 1',32,true), h2:mkS('Заголовок 2',28,true), h3:mkS('Заголовок 3',24,true),
   h4:mkS('Заголовок 4',20,true), h5:mkS('Заголовок 5',18,true), body:mkS('Основной текст',16,false),
@@ -800,13 +820,13 @@ const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'sec',color:n
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 function newTextProfile(){
-  return {roles:clone(DEF_TXT),styles:clone(DEF_STYLES),padLink:false,myN:0};
+  return {roles:clone(DEF_TXT),styles:clone(DEF_STYLES),myN:0};
 }
 function textProfile(){ return S.text; }
 
 /* ================= state ================= */
 const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,imageSettings:false,pos:1,location:'std',set:clone(DEF_SET),
-  text:newTextProfile(),titleText:'Оглавление',
+  text:newTextProfile(),textPanel:null,titleText:'Оглавление',
   hidden:new Set(),openSecs:new Set(),expanded:false,deleted:false,
   sel:null,settingsOpen:false,spacingBefore:null,snapshot:null};
 
@@ -840,7 +860,8 @@ function effBg(s=S.set){
 function effCols(s=S.set){ const w=widgetW(); const bp=w<600?1:w<820?2:3; return Math.min(s.cols,bp); }
 function stOf(role){
   const {styles,roles}=textProfile();
-  return styles[roles[role].style]||styles.body;
+  const target=roles[role];
+  return target.format??=clone(styles[target.style]||styles.body);
 }
 function textSize(role){ return stOf(role).size; }
 function textColor(role){
@@ -854,10 +875,21 @@ function txtCss(role){
   const lh=st.lh?st.lh+'px':role==='title'?'normal':Math.round(size*1.2)+'px';
   return `font-family:${fontStack(st.font)};font-size:${size}px;font-weight:${weight};font-style:${st.italic?'italic':'normal'};text-decoration:${deco};color:${color};line-height:${lh};letter-spacing:calc(-.0141em + ${st.ls||0}px)`;
 }
+const TEXT_SIZE={...PGEditors.defaults.size,w:{mode:'fill',px:200,pct:100},h:{mode:'auto',px:40,pct:100}};
+const TEXT_PADDING={top:0,right:0,bottom:0,left:0,split:false};
 function rowCss(role){
   const st=stOf(role);
   const j={left:'flex-start',center:'center',right:'flex-end'}[st.align]||'flex-start';
-  return `justify-content:${j};text-align:${st.align};padding:${st.padV}px ${st.padH}px`;
+  const {size,padding}=textProfile().roles[role];
+  let css=`justify-content:${j};text-align:${st.align};padding:${PGEditors.css.padding(padding||TEXT_PADDING)}`;
+  if(!size) return css;
+  const dim=PGEditors.css.size(size);
+  css+=`;width:${dim.width};max-width:${dim.maxWidth?'min(100%,'+dim.maxWidth+')':'100%'}`;
+  if(dim.minWidth) css+=`;min-width:min(100%,${dim.minWidth})`;
+  if(size.h.mode!=='auto') css+=`;height:${dim.height}`;
+  if(dim.minHeight) css+=`;min-height:${dim.minHeight}`;
+  if(dim.maxHeight) css+=`;max-height:${dim.maxHeight}`;
+  return css;
 }
 let tt; function toast(m,b,fn){ $('toastT').textContent=m; const x=$('toastB'); x.style.display=b?'':'none'; x.textContent=b||''; x.onclick=()=>{fn&&fn();hide();}; $('toast').classList.add('show'); clearTimeout(tt); tt=setTimeout(hide,4000); function hide(){$('toast').classList.remove('show');} }
 
@@ -966,6 +998,7 @@ function widgetHTML(){
       <button data-act="t-font" id="tFont" class="tfont" title="Шрифт" data-ico="T"></button>
       <button data-act="t-color" class="tcolor" title="Цвет"><span class="dot" id="tColor"></span></button>
       <button data-act="t-align" id="tAlign" title="Выравнивание" style="display:none"></button>
+      <button data-act="t-gear" id="tGear" title="Настройки текста" aria-label="Настройки текста" aria-controls="pg" aria-expanded="false" data-ico="gear"></button>
       <button data-act="t-hide" class="danger" id="tHide" title="Скрыть из оглавления" data-ico="trash"></button>
       <button data-act="t-more" title="Еще" data-ico="dots"></button>
     </div>
@@ -1022,6 +1055,7 @@ function afterRender(keepSettings=false){
   updateViewport(); applySel(keepSettings); renderInfo(); if(S.env) placeEnvPg();
 }
 function applySel(keepSettings=false){
+  if(S.sel?.type!=='text'||S.textPanel?.role!==S.sel.role) S.textPanel=null;
   const wd=$('widget'); if(!wd){ $('pg').classList.remove('show'); return; }
   wd.classList.toggle('sel',!!S.sel);
   wd.querySelectorAll('.txt').forEach(e=>e.classList.remove('tsel','same','hov'));
@@ -1050,7 +1084,8 @@ function applySel(keepSettings=false){
     wd.querySelectorAll(`.txt[data-role="${S.sel.role}"]`).forEach(e=>{ if(e!==el) e.classList.add('same'); });
     fillTtb(); ttb.classList.add('show');
     // position relative to wrap via offsets (transform-safe)
-    let x=0,y=0,n=el; const wrap=$('wrap'); while(n&&n!==wrap){ x+=n.offsetLeft; y+=n.offsetTop; n=n.offsetParent; }
+    const anchor=el.matches('.t-art:first-child')?el.closest('.tile').querySelector('.t-sec'):el;
+    let x=0,y=0,n=anchor; const wrap=$('wrap'); while(n&&n!==wrap){ x+=n.offsetLeft; y+=n.offsetTop; n=n.offsetParent; }
     const maxX=wrap.offsetWidth-ttb.offsetWidth; ttb.style.left=Math.max(0,Math.min(x-2,maxX))+'px'; ttb.style.top=(y-46)+'px';
   }
   if($('wGear')) $('wGear').classList.toggle('on',S.settingsOpen);
@@ -1062,20 +1097,22 @@ function applySel(keepSettings=false){
   placeFp();
 }
 function fillTtb(){ const r=S.sel.role; $('tHide').title=r==='title'?'Убрать заголовок':'Скрыть из оглавления';
+  $('tGear').classList.toggle('on',!!S.textPanel);
+  $('tGear').setAttribute('aria-expanded',String(!!S.textPanel));
   const st=stOf(r); $('tStyle').textContent=st.name; $('tFont').classList.toggle('on',S.fp); $('tAlign').innerHTML=I[{left:'alL',center:'alC',right:'alR'}[st.align]]; $('tColor').style.background=textColor(r); }
 
 /* Выбор цвета через одно окно Property Grid. Предпросмотр не пересоздаёт тулбар. */
 PGEditors.colorIcons={pin:I.pin,back:I.back};
 function openTextColor(button){
   closePop();
-  S.fp=false; renderFp(); $('tFont').classList.remove('on');
+  S.fp=false; S.fpSnap=null; renderFp(); $('tFont').classList.remove('on');
   const role=S.sel.role, target=textProfile().roles[role];
   const preview=(color,opacity)=>{
     const ink=hexA(color,opacity);
     document.querySelectorAll('.txt[data-role="'+role+'"]').forEach(row=>{
       (role==='title'?row:row.querySelector('span')).style.color=ink;
     });
-    button.querySelector('.dot').style.background=ink;
+    document.querySelectorAll('#tColor, #pg .text-ink .dot').forEach(dot=>dot.style.background=ink);
   };
   PGEditors.color(button,{
     title:'Текст',dx:-2,dy:34,color:target.color||'#313e78',opacity:target.opacity??100,
@@ -1111,31 +1148,72 @@ function previewColor(key,color,opacity){
   });
 }
 /* ================= окно шрифта ================= */
-function renderFp(){
-  const fp=$('fp'); const show=S.fp&&S.sel&&S.sel.type==='text'&&$('widget');
-  fp.classList.toggle('show',!!show); if(!show) return;
+// Окно по кнопке «Т» и страница «Шрифт» используют одни и те же поля.
+function textPaddingRow(){
+  return `<div class="fp-l"><span class="lbl">Отступы</span><div class="text-pad"></div></div>`;
+}
+function fontFields(){
   const st=stOf(S.sel.role);
-  const deco=[['bold','B','font-weight:400'],['italic','I','font-style:italic;font-family:Georgia,serif'],['underline','U','text-decoration:underline'],['strike','S','text-decoration:line-through']];
+  const deco=[['bold','B','Полужирный',''],['italic','I','Курсив','font-style:italic;font-family:Georgia,serif'],['underline','U','Подчёркнутый','text-decoration:underline'],['strike','S','Зачёркнутый','text-decoration:line-through']];
+  return `<div class="cloud">
+        <div class="fp-r1"><button class="fsel" title="Гарнитура" data-act="fp-font"><span style="font-family:${fontStack(st.font)}">${esc(st.font)}</span><i>${I.chevD}</i></button>
+          <div class="inp" style="width:52px"><div class="val"><input id="fpSize" aria-label="Размер шрифта" type="number" min="8" max="96" value="${textSize(S.sel.role)}"></div><div class="ln"></div></div></div>
+        <div class="fp-deco">${deco.map(([key,icon,name,style])=>`<button class="${st[key]?'on':''}" data-act="fp-deco" data-k="${key}" title="${name}" aria-label="${name}" aria-pressed="${st[key]}" style="${style}">${icon}</button>`).join('')}</div>
+      </div>
+      <div class="cloud">
+        <div class="fp-l"><span class="lbl">Высота строки</span><div class="inp sm2"><div class="val"><input id="fpLh" aria-label="Высота строки" type="number" min="8" max="120" placeholder="auto" value="${st.lh??''}"><span class="u">px</span></div><div class="ln"></div></div></div>
+        <div class="fp-l"><span class="lbl">Интервал</span><div class="inp sm2"><div class="val"><input id="fpLs" aria-label="Межбуквенный интервал" type="number" min="-5" max="20" step="0.5" value="${st.ls||0}"><span class="u">px</span></div><div class="ln"></div></div></div>
+        ${textPaddingRow()}
+      </div>`;
+}
+function bindTextFields(panel){
+  const role=S.sel.role, target=textProfile().roles[role], st=stOf(role);
+  const number=(id,key)=>{
+    const field=panel.querySelector('#'+id);
+    if(!field) return;
+    field.oninput=()=>{
+      if(field.value===''&&key!=='lh') return;
+      st[key]=field.value===''?null:Math.min(+field.max,Math.max(+field.min,field.valueAsNumber));
+      renderDoc(true);
+      updateTextReset();
+    };
+    field.onblur=()=>{ field.value=st[key]??''; };
+    field.onkeydown=e=>{ if(e.key==='Enter') field.blur(); };
+  };
+  number('fpSize','size'); number('fpLh','lh'); number('fpLs','ls');
+  const actual=axis=>{
+    const row=$('widget')?.querySelector('.txt.tsel');
+    return axis==='w'?row?.offsetWidth:row?.offsetHeight;
+  };
+  const editor=(key,host,value)=>{
+    if(!host) return;
+    const ed=PGEditors[key](host,{
+      value:target[key]||value,actual,label:key==='padding'?'Отступы':'Размер',
+      onChange(next){
+        target[key]=next;
+        renderDoc(true);
+        updateTextReset();
+        panel.querySelectorAll('.text-size [data-f="w"],.text-size [data-f="h"]').forEach(input=>{
+          input.placeholder=actual(input.dataset.f)??'';
+        });
+        if(S.env) placeEnvPg();
+      }
+    });
+    propertyEditors.set(host,ed);
+  };
+  editor('size',panel.querySelector('.text-size'),TEXT_SIZE);
+  editor('padding',panel.querySelector('.text-pad'),TEXT_PADDING);
+}
+function renderFp(){
+  const fp=$('fp'), show=S.fp&&S.sel?.type==='text'&&$('widget')&&!S.textPanel;
+  unmountProperties(fp);
+  fp.classList.toggle('show',!!show);
+  if(!show){ fp.replaceChildren(); return; }
+  const st=stOf(S.sel.role);
   fp.innerHTML=`<div class="fp-head"><button class="fp-name" data-act="fp-back"><span class="back28">${I.chevL16}</span><span class="ttl">${esc(st.name)}</span></button>
       <div class="fp-cmds"><button class="ib save" data-act="fp-save" title="Сохранить как новый стиль">${I.save}</button><button class="ib reset" data-act="fp-reset" title="Сбросить">${I.reset}</button><button class="ib done28" data-act="fp-ok" title="Сохранить">${I.check}</button><button class="ib close" data-act="fp-cancel" title="Закрыть">${I.close}</button></div></div>
-    <div class="clouds">
-      <div class="cloud" style="gap:8px">
-        <div class="fp-r1"><button class="fsel" data-act="fp-font"><span style="font-family:${fontStack(st.font)}">${esc(st.font)}</span><i>${I.chevD}</i></button>
-          <div class="inp" style="width:52px"><div class="val"><input id="fpSize" type="number" min="8" max="96" value="${textSize(S.sel.role)}"></div><div class="ln"></div></div></div>
-        <div class="fp-deco">${deco.map(d=>`<button class="${st[d[0]]?'on':''}" data-act="fp-deco" data-k="${d[0]}" style="${d[2]}">${d[1]}</button>`).join('')}</div>
-      </div>
-      <div class="cloud" style="gap:8px">
-        <div class="fp-l"><span class="lbl">Высота строки</span><div class="inp sm2"><div class="val"><input id="fpLh" type="number" min="8" max="120" placeholder="auto" value="${st.lh??''}"><span class="u">px</span></div><div class="ln"></div></div></div>
-        <div class="fp-l"><span class="lbl">Интервал</span><div class="inp sm2"><div class="val"><input id="fpLs" type="number" min="-5" max="20" step="0.5" value="${st.ls||0}"><span class="u">px</span></div><div class="ln"></div></div></div>
-        <div class="fp-l"><span class="lbl">Отступы</span><div class="inp sm"><div class="val">${I.hor}<input id="fpPh" type="number" min="0" max="40" value="${st.padH}"></div><div class="ln"></div></div><div class="inp sm" style="margin-left:4px"><div class="val">${I.vert}<input id="fpPv" type="number" min="0" max="40" value="${st.padV}"></div><div class="ln"></div></div><button class="fp-link ${textProfile().padLink?'on':''}" data-act="fp-link" title="Одинаковые отступы">${I.link}</button></div>
-      </div>
-    </div>`;
-  const num=(id,fn)=>{ const e=$(id); e.oninput=()=>{ fn(e.value); renderDoc(); placeFp(); }; };
-  num('fpSize',v=>{ if(+v>=8){ st.size=+v; } });
-  num('fpLh',v=>{ st.lh=v===''?null:Math.max(8,+v); });
-  num('fpLs',v=>{ st.ls=+v||0; });
-  num('fpPh',v=>{ st.padH=Math.max(0,+v||0); if(textProfile().padLink){ st.padV=st.padH; $('fpPv').value=st.padV; } });
-  num('fpPv',v=>{ st.padV=Math.max(0,+v||0); if(textProfile().padLink){ st.padH=st.padV; $('fpPh').value=st.padH; } });
+    <div class="clouds">${fontFields()}</div>`;
+  bindTextFields(fp);
   placeFp();
 }
 function placeFp(){
@@ -1400,10 +1478,86 @@ function mountProperties(parent){
     propertyEditors.set(host,PGEditors[key](host,options));
   }
 }
+function textInk(){
+  return `<button class="text-ink" data-act="t-color" title="Цвет текста" aria-label="Цвет текста"><span class="dot" style="background:${textColor(S.sel.role)}"></span></button>`;
+}
+function textSizeRow(main){
+  return `<div class="cloud"><div class="text-setting size-setting">
+    <div class="text-size"></div>
+    ${main?textNext('size','Размер'):''}
+  </div></div>`;
+}
+function textNext(page,label){
+  return `<button class="text-next" data-act="text-next" data-page="${page}" title="${label}" aria-label="${label}">${I.chevR}</button>`;
+}
+function textPanelBody(state){
+  const style=`<button class="link" data-act="t-style" title="Стиль текста">${esc(stOf(state.role).name)}</button>`;
+  if(state.page==='font') return `
+    <div class="cloud"><div class="text-setting"><span class="lbl">Стиль</span>${style}</div></div>
+    ${fontFields()}
+    <div class="cloud"><div class="text-setting"><span class="lbl">Текст</span>${textInk()}</div></div>`;
+  if(state.page==='size') return textSizeRow(false)+`<div class="cloud">${textPaddingRow()}</div>`;
+  return `<div class="cloud"><div class="text-setting">
+      <span class="lbl">Шрифт</span>${style}${textInk()}${textNext('font','Шрифт')}
+    </div></div>
+    ${textSizeRow(true)}`;
+}
+function renderTextPanel(pg){
+  const state=S.textPanel, main=state.page==='main';
+  const heading={main:'Текст',font:'Шрифт',size:'Размер'}[state.page];
+  pg.innerHTML=`<div class="pg-head${main?'':' sub'}">
+    ${main?'':`<button class="back28" data-act="text-back" title="Назад" aria-label="Назад">${I.chevL16}</button>`}
+    <span class="ttl">${heading}</span>
+    <div class="pg-cmds">
+      <button class="ib reset text-reset" data-act="text-reset" title="Сбросить">${I.reset}</button>
+      <button class="ib done28" data-act="text-apply" title="Применить">${I.check}</button>
+      <button class="ib close" data-act="text-cancel" title="Отменить изменения">${I.close}</button>
+    </div></div>
+    <div class="clouds">${textPanelBody(state)}</div>`;
+  bindTextFields(pg);
+  updateTextReset();
+  if(S.env) placeEnvPg();
+}
+function resetTextValue({role,page}){
+  const current=textProfile().roles[role], next=clone(DEF_TXT[role]);
+  next.format=clone(DEF_STYLES[next.style]);
+  if(page==='main') return next;
+  if(page==='font'){
+    if(current.size) next.size=clone(current.size);
+    return next;
+  }
+  const sizeReset=clone(current);
+  delete sizeReset.size; delete sizeReset.padding;
+  return sizeReset;
+}
+function updateTextReset(){
+  const state=S.textPanel, button=$('pg').querySelector('.text-reset');
+  if(state&&button) button.disabled=JSON.stringify(textProfile().roles[state.role])===JSON.stringify(resetTextValue(state));
+}
+function textPage(page){
+  const state=S.textPanel;
+  closePop();
+  if(state.page==='main') state.pageBefore=clone(textProfile().roles[state.role]);
+  state.page=page;
+  renderPg();
+}
+function finishTextPage(cancel){
+  const state=S.textPanel;
+  if(!state) return;
+  const main=state.page==='main';
+  if(cancel) textProfile().roles[state.role]=main?state.before:state.pageBefore;
+  if(main) S.textPanel=null;
+  else state.page='main';
+  closePop(); renderDoc();
+}
 function renderPg(){
-  const pg=$('pg'); const show=!S.deleted&&(S.env?(S.settingsOpen&&S.sel&&S.sel.type==='widget'&&S.inserted&&S.sc!=='view'):S.view!=='store');
+  const pg=$('pg');
+  const textOpen=S.textPanel&&S.sel?.type==='text'&&(!S.env||S.sc!=='view');
+  const show=!S.deleted&&(textOpen||(S.env?(S.settingsOpen&&S.sel?.type==='widget'&&S.inserted&&S.sc!=='view'):S.view!=='store'));
+  pg.classList.toggle('text-page',!!textOpen);
   unmountProperties(pg);
   pg.classList.toggle('show',show); if(!show){ return; }
+  if(textOpen) return renderTextPanel(pg);
   if(S.spacingBefore&&S.set.nesting){
     pg.innerHTML=spacingPanel('cloud');
     mountProperties(pg); return;
@@ -1449,6 +1603,7 @@ function renderStore(){
 
 /* ================= виджет в окружении ================= */
 function setSc(v){
+  S.textPanel=null;
   S.palOpen=false; S.secOpen=false;
   if(v==='add'||v==='palette'){ S.sc='palette'; S.inserted=false; S.palOpen=true; S.sel=null; S.settingsOpen=false; }
   if(v==='store'){ S.sc='store'; S.inserted=false; S.sel=null; S.settingsOpen=false; }
@@ -1770,6 +1925,7 @@ $('left').addEventListener('scroll',closePop);
 /* ================= actions ================= */
 function selWidget(){ S.sel={type:'widget'}; }
 function setView(v){
+  S.textPanel=null;
   S.view=v; S.expanded=false; S.deleted=false; S.openSecs.clear(); S.hidden.clear();
   if(v==='typical'){ S.location='std'; S.set.nesting=DEF_SET.nesting; }
   if(v==='max'){ S.set.nesting=true; S.location=S.amount==='less'?'hr':'std'; }
@@ -1838,6 +1994,23 @@ const ACT={
     openPop(el,`<div class="mi" data-v="reset">Сбросить оформление текста</div><div class="mi ${n?'':'dis'}" data-v="unhide">Показать скрытые пункты${n?' ('+n+')':''}</div>`,v=>{
       if(v==='reset'){ S.text=newTextProfile(); render(); } if(v==='unhide'){ S.hidden.clear(); render(); } }); },
   /* toolbar текста */
+  't-gear':()=>{
+    if(S.textPanel) return finishTextPage(false);
+    const role=S.sel.role;
+    closePop(); S.fp=false; S.fpSnap=null; renderFp();
+    S.spacingBefore=null;
+    S.textPanel={role,page:'main',before:clone(textProfile().roles[role])};
+    applySel();
+  },
+  'text-next':el=>textPage(el.dataset.page),
+  'text-back':()=>finishTextPage(false),
+  'text-apply':()=>finishTextPage(false),
+  'text-cancel':()=>finishTextPage(true),
+  'text-reset':()=>{
+    const state=S.textPanel;
+    textProfile().roles[state.role]=resetTextValue(state);
+    renderDoc();
+  },
   't-up':()=>{ S.fp=false; selWidget(); render(); },
   't-style':el=>{ const r=S.sel.role;
     const {roles,styles}=textProfile();
@@ -1850,8 +2023,20 @@ const ACT={
     const base=entries.filter(([,style])=>style.group==='base').map(row).join('');
     const saved=entries.filter(([,style])=>style.group==='my').map(row).join('');
     const html=`<div class="sp-card">${base}${saved?`<div class="sp-grp"><span>Мои стили</span><i></i></div>${saved}`:''}</div>`;
-    openPop(el,html,v=>{ roles[r].style=v; render(); if(S.fp) renderFp(); },'stylepop'); },
-  't-font':()=>{ if(S.fp){ S.fp=false; } else { S.fp=true; S.fpSnap={key:textProfile().roles[S.sel.role].style,def:clone(stOf(S.sel.role))}; } closePop(); renderFp(); applySel(); },
+    openPop(el,html,v=>{
+      if(roles[r].style!==v){ roles[r].style=v; delete roles[r].format; }
+      render(); if(S.fp) renderFp();
+    },'stylepop'); },
+  't-font':()=>{
+    if(S.textPanel){
+      if(S.textPanel.page==='font') return finishTextPage(false);
+      if(S.textPanel.page==='size') S.textPanel.page='main';
+      return textPage('font');
+    }
+    S.fp=!S.fp;
+    S.fpSnap=S.fp?clone(textProfile().roles[S.sel.role]):null;
+    closePop(); renderFp(); applySel();
+  },
   't-align':el=>{ const st=stOf(S.sel.role);
     openPop(el,`<div class="fmt">${[['left','alL','По левому краю'],['center','alC','По центру'],['right','alR','По правому краю']].map(a=>`<button data-v="${a[0]}" class="${st.align===a[0]?'on':''}" title="${a[2]}">${I[a[1]]}</button>`).join('')}</div>`,v=>{ st.align=v; render(); if(S.fp) renderFp(); }); },
   't-color':openTextColor,
@@ -1864,30 +2049,34 @@ const ACT={
       if(v==='reset'){
         const {roles,styles}=textProfile();
         roles[r]=clone(DEF_TXT[r]);
-        const key=roles[r].style;
-        styles[key]=clone(DEF_STYLES[key]);
         render(); if(S.fp) renderFp();
       }
       if(v==='edit'){ closePop(); editTitle(); }
     }); },
   /* окно шрифта (по кнопке T) */
-  'fp-back':()=>{ S.fp=false; renderFp(); applySel(); },
+  'fp-back':()=>{ S.fp=false; S.fpSnap=null; renderFp(); applySel(); },
   'fp-ok':()=>{ S.fp=false; S.fpSnap=null; renderFp(); applySel(); },
-  'fp-cancel':()=>{ if(S.fpSnap) textProfile().styles[S.fpSnap.key]=S.fpSnap.def; S.fp=false; S.fpSnap=null; render(); renderFp(); },
-  'fp-reset':()=>{ const k=textProfile().roles[S.sel.role].style; if(DEF_STYLES[k]) textProfile().styles[k]=clone(DEF_STYLES[k]); else if(S.fpSnap) textProfile().styles[k]=clone(S.fpSnap.def); render(); renderFp(); },
+  'fp-cancel':()=>{
+    if(S.fpSnap) textProfile().roles[S.sel.role]=S.fpSnap;
+    S.fp=false; S.fpSnap=null; renderFp(); render();
+  },
+  'fp-reset':()=>{
+    const target=textProfile().roles[S.sel.role];
+    delete target.format; delete target.padding;
+    render(); renderFp();
+  },
   'fp-save':()=>{
     const r=S.sel.role, profile=textProfile(), n=++profile.myN, key='my'+n;
     profile.styles[key]={...clone(stOf(r)),size:textSize(r),name:'Мой стиль '+n,group:'my'};
     profile.roles[r].style=key;
-    S.fpSnap={key,def:clone(profile.styles[key])};
+    delete profile.roles[r].format;
+    S.fpSnap=clone(profile.roles[r]);
     render(); renderFp(); toast(`Сохранено как новый стиль "Мой стиль ${n}"`);
   },
   'fp-font':el=>{ const st=stOf(S.sel.role);
     const h=()=>`<div class="sp-card fl">${FONTS.concat(S.moreFonts?MORE_FONTS:[]).map(f=>`<div class="sp-row ${st.font===f?'on':''}" data-v="${f}"><span class="sp-dot"></span><span class="sp-t" style="font-family:${fontStack(f)};font-size:14px">${f}</span></div>`).join('')}${S.moreFonts?'':'<div class="fl-more" data-v="__more"><span>•••</span></div>'}</div>`;
     openPop(el,h(),v=>{ if(v==='__more'){ S.moreFonts=true; pop.innerHTML=h(); return; } st.font=v; closePop(); render(); renderFp(); },'stylepop fontpop'); },
   'fp-deco':el=>{ const st=stOf(S.sel.role); st[el.dataset.k]=!st[el.dataset.k]; render(); renderFp(); },
-  'fp-align':el=>ACT['t-align'](el),
-  'fp-link':()=>{ textProfile().padLink=!textProfile().padLink; const st=stOf(S.sel.role); if(textProfile().padLink) st.padV=st.padH; render(); renderFp(); },
   /* содержимое */
   'more':el=>{
     const id=el.dataset.sec, keyboard=el.matches(':focus-visible'), example=el.closest('.pv');
@@ -1948,7 +2137,16 @@ document.addEventListener('click',e=>{
     const t=e.target.closest('.txt');
     const card=e.target.closest('[data-tile-key]');
     if(card&&!t){ S.sel={type:'tile',id:card.dataset.tileKey,sectionId:card.querySelector('.t-sec').dataset.id,role:'section'}; closePop(); applySel(); return; }
-    if(t){ if(!(S.sel&&S.sel.type==='text'&&S.sel.role===t.dataset.role)){ S.fp=false; renderFp(); } S.sel={type:'text',role:t.dataset.role,id:t.dataset.id}; }
+    if(t){
+      if(S.sel?.type!=='text'||S.sel.role!==t.dataset.role){
+        S.fp=false; S.fpSnap=null; renderFp();
+        if(S.textPanel){
+          const role=t.dataset.role;
+          S.textPanel={role,page:'main',before:clone(textProfile().roles[role])};
+        }
+      }
+      S.sel={type:'text',role:t.dataset.role,id:t.dataset.id};
+    }
     else if(S.sel?.type!=='widget'){ selWidget(); S.settingsOpen=true; }
     closePop(); applySel(); return;
   }
@@ -1972,6 +2170,7 @@ function editTitle(){
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.activeElement.isContentEditable||document.activeElement.tagName==='INPUT') return;
   if(pop.classList.contains('show')) return closePop();
+  if(S.textPanel) return finishTextPage(true);
   if(S.spacingBefore) return changeSpacing('cancel');
   if(S.sel?.type==='text'||S.sel?.type==='tile') selWidget();
   else if(S.settingsOpen) S.settingsOpen=false; else S.sel=null;
