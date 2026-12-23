@@ -537,6 +537,7 @@ kb-frame.single .v-next{display:none}
 .widget.editing .tile::after{content:"";position:absolute;inset:0;pointer-events:none}
 .widget.editing .tile:hover:not(.tile-selected):not(:has(.txt:hover,.tile-icon:hover,.t-more:hover))::after{border:1px solid rgba(123,98,248,.55)}
 .widget.editing .tile.tile-selected::after{border:1px solid var(--frame)}
+.widget.sel,.widget.editing .tile.tile-selected::after,.widget.editing .txt:is(.tsel,.same){border-radius:3px}
 
 /* Настройки оглавления и системная область */
 .design-options{display:flex;flex-direction:column;gap:4px}
