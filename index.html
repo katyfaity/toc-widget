@@ -287,8 +287,6 @@ kb-frame.single .v-next{display:none}
 .text-setting .dot{display:block;width:24px;height:24px;border-radius:50%;border:1px solid var(--border)}
 .text-next{flex:none;display:grid;place-items:center;margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--pale);color:var(--icon)}
 .text-next:hover{background:#e8ebf2}
-.text-setting.size-setting{align-items:flex-start}
-.text-setting.size-setting .pge{flex:1}
 .text-page .fp-deco,.fpw .fp-deco{padding-top:0;gap:6px}
 .text-page .fp-deco button,.fpw .fp-deco button{width:28px;height:24px;font-size:16px}
 .text-page .fp-l .lbl,.fpw .fp-l .lbl{width:100px;flex:none}
@@ -799,13 +797,11 @@ const LIMIT=5;
 const mkS=(name,size,bold,group)=>({name,group:group||'base',font:'Inter',size,bold,italic:false,underline:false,strike:false,align:'left',lh:null,ls:0});
 const DEF_STYLES={
   h1:mkS('Заголовок 1',32,true), h2:mkS('Заголовок 2',28,true), h3:mkS('Заголовок 3',24,true),
-  h4:mkS('Заголовок 4',20,true), h5:mkS('Заголовок 5',18,true), body:mkS('Основной текст',16,false),
-  sec:mkS('Раздел',18,true,'toc'), art:mkS('Статья',16,false,'toc')
+  h4:mkS('Заголовок 4',20,true), h5:mkS('Заголовок 5',18,true), body:mkS('Основной текст',16,false)
 };
 const FONTS=['Arial','Courier New','Georgia','Inter','Montserrat','Open Sans','Oswald','PT Serif','Times New Roman'];
 const MORE_FONTS=['Roboto','Lora'];
 function fontStack(f){ return ({'Inter':'Inter, -apple-system, sans-serif','Arial':'Arial, Helvetica, sans-serif','Courier New':"'Courier New', Courier, monospace",'Georgia':'Georgia, serif','Times New Roman':"'Times New Roman', Times, serif",'PT Serif':"'PT Serif', Georgia, serif",'Lora':"'Lora', Georgia, serif"})[f]||`'${f}', Inter, -apple-system, sans-serif`; }
-const ROLE={title:'Заголовок',section:'Раздел',article:'Статья'};
 const DEF_SET={
   nesting:true,cols:3,layout:'even',imageSet:'hidden',imageSide:'top',imageAlign:'left',
   expandedProperties:{},
@@ -816,7 +812,7 @@ const DEF_SET={
   size:{...PGEditors.defaults.size,w:{mode:'fill',px:820,pct:100},h:{mode:'auto',px:240,pct:100}},
   title:false,align:'default',vertical:'default'
 };
-const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'sec',color:null}, article:{style:'art',color:null} };
+const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'h5',color:null}, article:{style:'body',color:null} };
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 function newTextProfile(){
@@ -948,7 +944,7 @@ function sectionHTML(s,section,index,kids,empty){
     const visible=canFold&&!showAll?kids.slice(0,LIMIT):kids;
     const links=visible.map(a=>`<div class="t-art txt" data-role="article" data-id="${a.id}" title="${esc(a.name)}" style="${rowCss('article')}"><span class="${ph}" style="${txtCss('article')}">${esc(a.name)}</span></div>`).join('');
     const more=canFold?moreButton(moreKey,showAll):'';
-    const extra=Math.max(0,textSize('article')-DEF_STYLES.art.size);
+    const extra=Math.max(0,textSize('article')-DEF_STYLES[DEF_TXT.article.style].size);
     children=`<div class="t-list" style="--article-extra:${extra}px">${links}${more}</div>`;
   }
   return `<div class="tile" data-side="${s.imageSide}" data-tile-key="${esc(key)}" style="${style};--art-align:${align}">
@@ -1481,30 +1477,21 @@ function mountProperties(parent){
 function textInk(){
   return `<button class="text-ink" data-act="t-color" title="Цвет текста" aria-label="Цвет текста"><span class="dot" style="background:${textColor(S.sel.role)}"></span></button>`;
 }
-function textSizeRow(main){
-  return `<div class="cloud"><div class="text-setting size-setting">
-    <div class="text-size"></div>
-    ${main?textNext('size','Размер'):''}
-  </div></div>`;
-}
-function textNext(page,label){
-  return `<button class="text-next" data-act="text-next" data-page="${page}" title="${label}" aria-label="${label}">${I.chevR}</button>`;
-}
 function textPanelBody(state){
   const style=`<button class="link" data-act="t-style" title="Стиль текста">${esc(stOf(state.role).name)}</button>`;
   if(state.page==='font') return `
     <div class="cloud"><div class="text-setting"><span class="lbl">Стиль</span>${style}</div></div>
     ${fontFields()}
     <div class="cloud"><div class="text-setting"><span class="lbl">Текст</span>${textInk()}</div></div>`;
-  if(state.page==='size') return textSizeRow(false)+`<div class="cloud">${textPaddingRow()}</div>`;
   return `<div class="cloud"><div class="text-setting">
-      <span class="lbl">Шрифт</span>${style}${textInk()}${textNext('font','Шрифт')}
+      <span class="lbl">Шрифт</span>${style}${textInk()}
+      <button class="text-next" data-act="text-next" data-page="font" title="Шрифт" aria-label="Шрифт">${I.chevR}</button>
     </div></div>
-    ${textSizeRow(true)}`;
+    <div class="cloud"><div class="text-size"></div></div>`;
 }
 function renderTextPanel(pg){
   const state=S.textPanel, main=state.page==='main';
-  const heading={main:'Текст',font:'Шрифт',size:'Размер'}[state.page];
+  const heading=main?({section:'Раздел',article:'Вложение',title:'Заголовок'})[state.role]:'Шрифт';
   pg.innerHTML=`<div class="pg-head${main?'':' sub'}">
     ${main?'':`<button class="back28" data-act="text-back" title="Назад" aria-label="Назад">${I.chevL16}</button>`}
     <span class="ttl">${heading}</span>
@@ -1521,24 +1508,18 @@ function renderTextPanel(pg){
 function resetTextValue({role,page}){
   const current=textProfile().roles[role], next=clone(DEF_TXT[role]);
   next.format=clone(DEF_STYLES[next.style]);
-  if(page==='main') return next;
-  if(page==='font'){
-    if(current.size) next.size=clone(current.size);
-    return next;
-  }
-  const sizeReset=clone(current);
-  delete sizeReset.size; delete sizeReset.padding;
-  return sizeReset;
+  if(page==='font'&&current.size) next.size=clone(current.size);
+  return next;
 }
 function updateTextReset(){
   const state=S.textPanel, button=$('pg').querySelector('.text-reset');
   if(state&&button) button.disabled=JSON.stringify(textProfile().roles[state.role])===JSON.stringify(resetTextValue(state));
 }
-function textPage(page){
+function openFontPage(){
   const state=S.textPanel;
   closePop();
   if(state.page==='main') state.pageBefore=clone(textProfile().roles[state.role]);
-  state.page=page;
+  state.page='font';
   renderPg();
 }
 function finishTextPage(cancel){
@@ -2002,7 +1983,7 @@ const ACT={
     S.textPanel={role,page:'main',before:clone(textProfile().roles[role])};
     applySel();
   },
-  'text-next':el=>textPage(el.dataset.page),
+  'text-next':openFontPage,
   'text-back':()=>finishTextPage(false),
   'text-apply':()=>finishTextPage(false),
   'text-cancel':()=>finishTextPage(true),
@@ -2030,8 +2011,7 @@ const ACT={
   't-font':()=>{
     if(S.textPanel){
       if(S.textPanel.page==='font') return finishTextPage(false);
-      if(S.textPanel.page==='size') S.textPanel.page='main';
-      return textPage('font');
+      return openFontPage();
     }
     S.fp=!S.fp;
     S.fpSnap=S.fp?clone(textProfile().roles[S.sel.role]):null;
