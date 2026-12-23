@@ -549,6 +549,14 @@ kb-frame.single .v-next{display:none}
 .toc-pg .pge__switch:focus-visible,.toc-pg .pge__swatch:focus-visible{outline:2px solid var(--frame)}
 .toc-pg .pge-form.text-spaces{grid-template-columns:max-content minmax(0,1fr)}
 #rDesign .text-spaces{column-gap:6px}
+.spacing-link{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px}
+.spacing-link .arrowbtn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--icon)}
+.spacing-link:hover .arrowbtn{background:#e8ebf2}
+.spacing-link:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
+.pg-head.spacing-head{gap:6px;padding-left:8px}
+.spacing-head .ttl{font-size:16px}
+#rDesign .spacing-head{height:36px;padding:4px 2px}
+#rDesign [data-property="padding"] .pge__num{width:48px}
 .art-row{display:flex;align-items:center;gap:8px;min-height:26px}
 .art-row>.lbl{width:100px}
 .toc-options .image-setting{display:grid;grid-template-columns:100px auto}
@@ -789,7 +797,7 @@ function textProfile(){ return S.text; }
 const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,pos:1,location:'std',set:clone(DEF_SET),
   text:newTextProfile(),titleText:'Оглавление',
   hidden:new Set(),openSecs:new Set(),expanded:false,deleted:false,
-  sel:null,settingsOpen:false,snapshot:null};
+  sel:null,settingsOpen:false,spacingBefore:null,snapshot:null};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -1289,21 +1297,57 @@ function designOptions(cls){
     <div class="layout-row"><span class="lbl">Компоновка</span>
       <div class="lays" role="group" aria-label="Компоновка">${layBtn('even','Равномерно')}${layBtn('content','По контенту')}</div></div>
   </div>
-  <div class="${cls} toc-pg">
-    <div class="cap">Отступы</div>
+  ${spacingBlock(cls,true)}
+  ${appearanceOptions(cls)}`;
+}
+function spacingBlock(cls,main=false){
+  return `<div class="${cls} toc-pg">
+    ${main&&S.set.nesting?`<button class="spacing-link" data-act="s-spacing" title="Отступы и интервалы в тексте">
+      <span class="cap">Отступы</span><span class="arrowbtn">${I.chevR}</span>
+    </button>`:'<div class="cap">Отступы</div>'}
     <div class="pge-form text-spaces">
       ${metric('gap')}
       ${propertyRow('padding','Внутренние')}
     </div>
-  </div>
-  ${s.title||s.nesting?`<div class="${cls} toc-pg">
-    <div class="cap">Интервалы в тексте</div>
-    <div class="pge-form text-spaces">
-      ${s.title?metric('titleGap'):''}
-      ${s.nesting?metric('contentGap')+metric('articleGap'):''}
+  </div>`;
+}
+function spacingPanel(cls){
+  return `<div class="pg-head spacing-head">
+    <button class="back28" data-act="spacing-back" title="Назад" aria-label="Назад">${I.chevL16}</button>
+    <span class="ttl">Отступы</span>
+    <div class="pg-cmds">
+      <button class="ib reset" data-act="spacing-reset" title="Сбросить отступы и интервалы">${I.reset}</button>
+      <button class="ib done" data-act="spacing-back" title="Применить">${I.check}</button>
+      <button class="ib close" data-act="spacing-cancel" title="Отменить изменения">${I.close}</button>
     </div>
-  </div>`:''}
-  ${appearanceOptions(cls)}`;
+  </div>
+  <div class="${cls==='cloud'?'clouds':'design-options'}">
+    ${spacingBlock(cls)}
+    <div class="${cls} toc-pg">
+      <div class="cap">Интервалы в тексте</div>
+      <div class="pge-form text-spaces">
+        ${S.set.title?metric('titleGap'):''}
+        ${metric('contentGap')+metric('articleGap')}
+      </div>
+    </div>
+  </div>`;
+}
+function spacingValues(settings){
+  return Object.fromEntries(['padding',...Object.keys(METRICS)].map(k=>[k,clone(settings[k])]));
+}
+function changeSpacing(action){
+  if(action==='open') S.spacingBefore=spacingValues(S.set);
+  if(action==='reset'||action==='cancel'){
+    if(action==='reset') snap();
+    Object.assign(S.set,action==='reset'?spacingValues(DEF_SET):S.spacingBefore);
+    renderDoc(true);
+  }
+  if(action==='back'||action==='cancel') S.spacingBefore=null;
+  const right=S.env&&S.sc==='view';
+  if(right) syncRight(); else renderPg();
+  if(S.env&&!right) placeEnvPg();
+  const panel=right?$('rDesign'):$('pg');
+  panel.querySelector(S.spacingBefore?'.back28':'.spacing-link')?.focus({preventScroll:true});
 }
 function titleOptions(){
   return `<div class="row"><span class="lbl">Заголовок</span><button data-act="s-title" aria-label="Заголовок" aria-pressed="${S.set.title}">${circleBtn(S.set.title?textColor('title'):null)}</button></div>`;
@@ -1348,6 +1392,10 @@ function renderPg(){
   const pg=$('pg'); const show=!S.deleted&&(S.env?(S.settingsOpen&&S.sel&&S.sel.type==='widget'&&S.inserted&&S.sc!=='view'):S.view!=='store');
   unmountProperties(pg);
   pg.classList.toggle('show',show); if(!show){ return; }
+  if(S.spacingBefore&&S.set.nesting){
+    pg.innerHTML=spacingPanel('cloud');
+    mountProperties(pg); return;
+  }
   const scrollTop=pg.querySelector('.clouds')?.scrollTop||0;
   pg.innerHTML=`<div class="pg-head"><span class="ttl">Оглавление</span>
       <div class="pg-cmds"><button class="ib reset" data-act="s-reset" title="Сбросить настройки">${I.reset}</button><button class="ib done" data-act="s-ok" title="Сохранить и выйти">${I.check}</button><button class="ib close" data-act="s-cancel" title="Закрыть без сохранения">${I.close}</button></div></div>
@@ -1620,10 +1668,12 @@ function syncRight(){
   $('rAmount').style.display=S.view==='max'&&S.set.nesting?'':'none';
   document.querySelectorAll('#rAmount .radio').forEach(r=>r.classList.toggle('on',r.dataset.v===S.amount));
   unmountProperties($('rDesign'));
-  $('rDesign').innerHTML=showOptions?designOptions('wcard'):'';
+  const spacing=showOptions&&S.spacingBefore&&S.set.nesting;
+  $('rContent').closest('.wcard').hidden=!!spacing;
+  $('rDesign').innerHTML=!showOptions?'':spacing?spacingPanel('wcard'):designOptions('wcard');
   if(showOptions) mountProperties($('rDesign'));
 }
-function render(){ closePop(); layoutEnv(); renderDoc(); syncRight(); if(S.env) placeEnvPg(); renderSecOv(); }
+function render(){ S.spacingBefore=null; closePop(); layoutEnv(); renderDoc(); syncRight(); if(S.env) placeEnvPg(); renderSecOv(); }
 
 /* ================= popover ================= */
 const pop=$('pop'); let popFn=null,popA=null;
@@ -1839,6 +1889,10 @@ const ACT={
   'preview-expand':button=>fitPreviewHeight(button.closest('.pv'),button.getAttribute('aria-expanded')==='false'),
   'expand':()=>{ S.expanded=!S.expanded; render(); },
   /* окно настроек */
+  's-spacing':()=>changeSpacing('open'),
+  'spacing-back':()=>changeSpacing('back'),
+  'spacing-cancel':()=>changeSpacing('cancel'),
+  'spacing-reset':()=>changeSpacing('reset'),
   's-reset':()=>{ snap(); const width=clone(S.set.size.w); S.set=clone(DEF_SET); S.set.size.w=width; S.expanded=false; render(); },
   's-ok':()=>{ S.settingsOpen=false; S.snapshot=null; render(); },
   's-cancel':()=>{ if(S.snapshot){ S.set=S.snapshot.set; S.location=S.snapshot.location; S.view=S.snapshot.view; } S.snapshot=null; S.settingsOpen=false; render(); },
@@ -1903,6 +1957,7 @@ function editTitle(){
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.activeElement.isContentEditable||document.activeElement.tagName==='INPUT') return;
   if(pop.classList.contains('show')) return closePop();
+  if(S.spacingBefore) return changeSpacing('cancel');
   if(S.sel?.type==='text'||S.sel?.type==='tile') selWidget();
   else if(S.settingsOpen) S.settingsOpen=false; else S.sel=null;
   render();
