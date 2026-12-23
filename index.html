@@ -425,6 +425,13 @@ kb-frame.single .v-next{display:none}
 .radio.on .rb i{border:2px solid #fcc5ad;background:var(--accent);background-clip:padding-box;box-shadow:0 0 0 0 transparent}
 .radio .rt{padding:2px 0 1px;line-height:1.4;color:var(--label);white-space:nowrap}
 .radio.on .rt{color:#000}
+.image-settings-check{display:flex;align-items:center;min-height:24px;color:var(--label);cursor:pointer}
+.image-settings-check input{appearance:none;flex:none;width:13px;height:13px;margin:0 4px 0 3px;border:1px solid var(--border);border-radius:4px;background:white;cursor:pointer}
+.image-settings-check input:checked{background:var(--accent);border-color:var(--accent)}
+.image-settings-check input:checked::after{content:'';display:block;width:4px;height:7px;margin:0 0 0 3px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.image-settings-check input:checked+span{color:#000}
+.image-settings-check input:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
+.image-settings-check:hover span{text-decoration:underline}
 .dswitch{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px;cursor:pointer}
 #rScenTitle{margin:0;padding:0 6px}
 .dswitch .a{color:#000}.dswitch .b{color:var(--label)}
@@ -601,6 +608,9 @@ kb-frame.single .v-next{display:none}
           <div class="radio" data-act="d-view" data-v="typical"><span class="rb"><i></i></span><span class="rt">Типовое представление</span></div>
           <div class="radio" data-act="d-view" data-v="max"><span class="rb"><i></i></span><span class="rt">Максимальное представление</span></div>
           <div class="radio" data-act="d-view" data-v="store"><span class="rb"><i></i></span><span class="rt" id="rStoreLbl">Превью в магазине</span></div>
+        </div>
+        <div class="wcard" id="rImageSettings">
+          <label class="image-settings-check"><input type="checkbox" id="imageSettings" data-act="d-images"><span>Настройка изображений</span></label>
         </div>
         <div id="rRuntime" style="display:flex;flex-direction:column;gap:6px">
           <h2 class="cap" id="rScenTitle">Сценарии</h2>
@@ -794,7 +804,7 @@ function newTextProfile(){
 function textProfile(){ return S.text; }
 
 /* ================= state ================= */
-const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,pos:1,location:'std',set:clone(DEF_SET),
+const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,imageSettings:false,pos:1,location:'std',set:clone(DEF_SET),
   text:newTextProfile(),titleText:'Оглавление',
   hidden:new Set(),openSecs:new Set(),expanded:false,deleted:false,
   sel:null,settingsOpen:false,spacingBefore:null,snapshot:null};
@@ -870,7 +880,7 @@ const IMAGE_SETS={
   hidden:{label:'Скрыть'}
 };
 function tileIcon(s,index){
-  if(s.imageSet==='hidden') return '';
+  if(!S.imageSettings||s.imageSet==='hidden') return '';
   const images=IMAGE_SETS[s.imageSet].samples;
   if(s.imageSet!=='sketch'){
     return `<div class="tile-icon" aria-hidden="true"><img class="collection-art" alt="" src="${images[index%images.length]}"></div>`;
@@ -1251,8 +1261,9 @@ function artRow(key,label,options){
       ${options.map(([value,name,icon])=>`<button data-act="s-art" data-k="${key}" data-v="${value}" title="${name}" aria-label="${name}" aria-pressed="${S.set[key]===value}">${icon}</button>`).join('')}
     </div></div>`;
 }
+const SHOW_TITLE=false;
 function contentOptions(){
-  const s=S.set,show=s.imageSet!=='hidden';
+  const s=S.set,canEditImages=!S.env&&S.imageSettings,show=canEditImages&&s.imageSet!=='hidden';
   const position=Object.entries(ART_SIDES).map(([v,[label,x,y,a,b,w]])=>[v,label,
     `<svg aria-hidden="true" viewBox="0 0 22 18"><rect x="${x}" y="${y}" width="8" height="8" rx="1.5" fill="currentColor"/><path d="M${a} ${b}h${w}m-${w} 3h${w}m-${w} 3h${w*.65}" stroke="currentColor" stroke-width="1.5"/></svg>`]);
   const align=[['left','По левому краю',I.alL],['center','По центру',I.alC],['right','По правому краю',I.alR]];
@@ -1261,7 +1272,7 @@ function contentOptions(){
       <input class="switch__input" type="checkbox" role="switch" name="nesting" data-act="s-option" ${s.nesting?'checked':''}>
       <span class="switch__button"></span><span class="switch__caption">Вложения</span>
     </label>
-    <div class="image-setting">Изображения<button class="link" data-act="s-images" aria-haspopup="dialog" aria-controls="pop" aria-expanded="false">${show?IMAGE_SETS[s.imageSet].label:'Скрыты'}</button></div>
+    ${canEditImages?`<div class="image-setting">Изображения<button class="link" data-act="s-images" aria-haspopup="dialog" aria-controls="pop" aria-expanded="false">${show?IMAGE_SETS[s.imageSet].label:'Скрыты'}</button></div>`:''}
     ${show?artRow('imageSide','Положение',position):''}
     ${show&&['top','bottom'].includes(s.imageSide)?artRow('imageAlign','Выравнивание',align):''}
   </div>`;
@@ -1276,7 +1287,7 @@ function appearanceOptions(cls){
   const chips=Object.entries(APPEARANCE).filter(([key])=>!open[key]).map(([key,label])=>
     `<button type="button" class="chips chips--optional" data-act="s-property" data-pe-chip="${key}">${label}</button>`).join('');
   return group(['radius','border'])+group(['shadow','background'],' pge-paints')+
-    `<div class="${cls}">${titleOptions()}</div>`+
+    (SHOW_TITLE?`<div class="${cls}">${titleOptions()}</div>`:'')+
     (chips?`<div class="pe__chips" role="group" aria-label="Оформление">${chips}</div>`:'');
 }
 function toggleProperty(panel,key,show){
@@ -1656,6 +1667,8 @@ function placeEnvPg(){ const pg=$('pg'); if(!pg.classList.contains('show')) retu
 /* ================= right panel sync ================= */
 function syncRight(){
   const showOptions=S.env&&S.sc==='view'&&S.inserted&&!S.deleted;
+  $('rImageSettings').hidden=S.env;
+  $('imageSettings').checked=S.imageSettings;
   $('rRuntime').style.display=S.env?'flex':'none';
   $('rOpts').style.display=showOptions?'flex':'none';
   $('rStoreLbl').textContent=S.env?'Превью в магазине sabydoc':'Превью в магазине';
@@ -1779,6 +1792,7 @@ const ACT={
   'tile-fill':openTileColor,
   'noop':()=>{},
   'd-view':el=>setView(el.dataset.v),
+  'd-images':el=>{ S.imageSettings=el.checked; render(); },
   'd-env':()=>{
     S.env=!S.env;
     if(S.env) return setSc('view');
