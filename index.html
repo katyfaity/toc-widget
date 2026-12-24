@@ -21,7 +21,6 @@
 <link rel="stylesheet" href="assets/property-grid/tokens.css">
 <link rel="stylesheet" href="assets/property-grid/pg-editors.css">
 <link rel="stylesheet" href="assets/property-grid/switch.css">
-<link rel="stylesheet" href="assets/property-grid/chips.css">
 <link rel="stylesheet" href="assets/text-editor/scroll-shadow.css">
 <link rel="stylesheet" href="assets/text-editor/text-editor.css">
 <style>
@@ -388,8 +387,11 @@ kb-frame.single .v-next{display:none}
 .tumbler button{height:22px;padding:0 12px;border-radius:100px;color:var(--icon);font-size:14px;line-height:1.4}
 .tumbler button.on{background:#fff;color:#000;filter:drop-shadow(0 0 3px rgba(0,0,0,.1))}
 .tumbler button:disabled{opacity:.35;cursor:not-allowed}
-.columns .row>.lbl{flex:0 0 80px}
-.columns .layout-row{margin-top:4px;display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;align-items:start}
+.cloud.columns,.wcard.columns{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px}
+.columns>.cap,.columns>.row,.columns>.layout-row{grid-column:1/-1}
+.columns>.row,.columns>.layout-row{display:grid;grid-template-columns:subgrid;column-gap:8px}
+.columns .tumbler{justify-self:start}
+.columns .layout-row{margin-top:4px;align-items:start}
 .layout-row>.lbl{line-height:24px}
 .lays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .lay{display:flex;flex-direction:column;gap:4px;min-width:0;padding:5px 6px 6px;border:1px solid #ccc;border-radius:6px;background:#fff;text-align:left}
@@ -555,12 +557,7 @@ kb-frame.single .v-next{display:none}
 /* Поля оформления PropertyGrid. В обоих представлениях используется одна модель. */
 .toc-pg .pge-form{grid-template-columns:80px minmax(0,1fr)}
 .toc-pg .pge-paints{grid-template-columns:max-content minmax(0,1fr)}
-.pe__chips{display:flex;flex-wrap:wrap;gap:var(--offset-offset_s);padding:var(--offset-offset_2xs) var(--offset-offset_m)}
-.pe__chips button:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
-#rDesign .pe__chips{padding-inline:0;gap:6px}
-#rDesign .chips--optional{padding-inline:8px}
 .toc-pg .pge--border .pge__end{margin-left:0;flex:1;flex-direction:row-reverse;justify-content:space-between}
-.toc-pg .pge--border .pge__x{margin-right:auto}
 .toc-pg .pge--background .pge__bubble{background-color:#f8f8f8}
 #rOpts .pge--border{gap:4px}
 #rOpts .pge--border .pge__end{gap:2px}
@@ -576,7 +573,7 @@ kb-frame.single .v-next{display:none}
 .toc-pg .pge-form.text-spaces{grid-template-columns:max-content minmax(0,1fr)}
 #rDesign .text-spaces{column-gap:6px}
 .spacing-link{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px}
-.spacing-link .arrowbtn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--icon)}
+.spacing-link .arrowbtn,.image-setting .arrowbtn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--icon)}
 .spacing-link:hover .arrowbtn{background:#e8ebf2}
 .spacing-link:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
 .pg-head.spacing-head{gap:6px;padding-left:8px}
@@ -585,14 +582,50 @@ kb-frame.single .v-next{display:none}
 #rDesign [data-property="padding"] .pge__num{width:48px}
 .art-row{display:flex;align-items:center;gap:8px;min-height:26px}
 .art-row>.lbl{width:100px}
-.toc-options .image-setting{display:grid;grid-template-columns:100px auto}
-.toc-options .image-setting button{text-align:left}
+.toc-options .image-setting{display:grid;width:100%;grid-template-columns:100px 1fr 24px}
+.image-setting .link{justify-self:start}
+.image-setting .arrowbtn{cursor:default}
 .art-switch{display:flex;align-items:center;padding:2px;gap:2px;border-radius:8px;background:var(--contrast-bg)}
 .art-switch button{width:36px;height:26px;border-radius:6px;color:var(--label);display:grid;place-items:center}
 .art-switch button:hover{color:var(--secondary)}
 .art-switch button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 5px #0002}
 .art-switch button:focus-visible{outline:2px solid var(--frame)}
 .art-switch svg{width:19px;height:18px}
+
+/* Меню команд виджета — UI Kit / components/menu, обычные пункты с иконками слева. */
+#wtb [aria-expanded=true]{background:rgba(123,98,248,.08)}
+.pop.ui-menu{
+  /* Меню находится вне масштабируемой сцены. Позиция задаётся в координатах окна. */
+  transform:scale(var(--menu-scale));transform-origin:top left;
+  --menu-list-height:calc((100dvh - 16px) / var(--menu-scale) - 24px)
+}
+.pop.ui-menu,.ui-menu__submenu{
+  width:min(235px,(100vw - 16px) / var(--menu-scale) - 14px);min-width:0;padding:var(--offset-offset_m) var(--offset-offset_s);
+  background:var(--components-popuptemplate-background-color_sticky);color:var(--text-text-color);
+  box-shadow:0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a);border-radius:var(--border-radius-border-radius_s);
+  font-family:var(--font-font-family-default),sans-serif
+}
+.ui-menu__list{display:grid;gap:var(--offset-offset_xs);padding:0;margin:0;list-style:none;max-height:var(--menu-list-height);overflow:auto;scrollbar-width:thin}
+.ui-menu__item{width:100%;display:flex;align-items:center;gap:var(--offset-offset_s);min-height:var(--components-popup-menu-item_height_menu);
+  padding-inline:var(--offset-offset_m);font-size:var(--font-font-size-font-size_xl);text-align:left;border-radius:var(--components-popup-menu-item_border-radius)}
+.ui-menu__item:is(:hover,:focus-visible,[aria-expanded=true]){background:var(--components-dropdownpopup-item_hover_background-color_menu)}
+.ui-menu__item:focus-visible,.ui-menu__close:focus-visible{outline:2px solid var(--frame);outline-offset:-2px}
+.ui-menu__icon{flex:none;color:var(--icon-secondary_icon-color);font:24px/1 cbuc-icons24;text-align:center;width:24px}
+[data-v=add]>.ui-menu__icon{outline:1px solid currentColor;outline-offset:-3px;border-radius:4px}
+[data-v=remove]>.ui-menu__icon{color:red}
+.ui-menu__arrow{margin-left:auto;color:var(--icon-secondary_icon-color);font:16px/1 cbuc-icons}
+.ui-menu__close{position:absolute;top:8px;right:-14px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  font:24px/1 cbuc-icons24;color:#fff;background:var(--background-opacity-translucent_background-color)}
+.ui-menu__close:hover{background:#b4b9c4}
+.ui-menu__submenu{position:absolute;z-index:1}
+.ui-menu__submenu .ui-menu__list{max-height:min(350px,var(--menu-list-height))}
+.ui-menu__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#doc>.wwrap~.wwrap{margin-top:24px}
+.other-widget{position:relative;max-width:100%;border-radius:3px}
+.other-widget[data-act]{cursor:pointer}
+.other-widget[data-act]:is(:hover,:focus-visible){outline:1px solid var(--frame)}
+.other-widget[data-act]>*{pointer-events:none}
+.other-widget>.vp{overflow:clip;overflow-clip-margin:var(--bleed)}
 
 </style>
 </head>
@@ -793,6 +826,7 @@ const DATA={
 };
 DATA.std.sections[0].shortName='Интерфейсный фреймворк';
 const LIMIT=5;
+const TYPICAL_ARTICLE_COUNTS=[5,4,3,2,0];
 
 /* ================= text styles ================= */
 const mkS=(name,size,bold,group)=>({name,group:group||'base',font:'Inter',size,bold,italic:false,underline:false,strike:false,align:'left',lh:null,ls:0});
@@ -805,7 +839,6 @@ const MORE_FONTS=['Roboto','Lora'];
 function fontStack(f){ return ({'Inter':'Inter, -apple-system, sans-serif','Arial':'Arial, Helvetica, sans-serif','Courier New':"'Courier New', Courier, monospace",'Georgia':'Georgia, serif','Times New Roman':"'Times New Roman', Times, serif",'PT Serif':"'PT Serif', Georgia, serif",'Lora':"'Lora', Georgia, serif"})[f]||`'${f}', Inter, -apple-system, sans-serif`; }
 const DEF_SET={
   nesting:true,cols:3,layout:'even',imageSet:'hidden',imageSide:'top',imageAlign:'left',
-  expandedProperties:{},
   background:{color:'#f8f8f8',opacity:100},tileFills:{},
   border:{...PGEditors.defaults.border,color:null},shadow:{...PGEditors.defaults.shadow,color:null,opacity:14},
   radius:{tl:12,tr:12,br:12,bl:12,split:false},padding:{top:20,right:20,bottom:20,left:20,split:false},
@@ -822,9 +855,10 @@ function newTextProfile(){
 function textProfile(){ return S.text; }
 
 /* ================= state ================= */
-const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'typical',env:false,imageSettings:false,pos:1,location:'std',set:clone(DEF_SET),
+const S={secKB:null,secMark:null,sc:'view',inserted:true,palOpen:false,secOpen:false,secExp:{},fp:false,fpSnap:null,moreFonts:false,amount:'more',view:'max',env:false,imageSettings:false,pos:1,location:'std',set:clone(DEF_SET),
   text:newTextProfile(),textPanel:null,titleText:'Оглавление',
   hidden:new Set(),openSecs:new Set(),expanded:false,deleted:false,
+  layers:[{}],active:0,sizeBefore:null,
   sel:null,settingsOpen:false,spacingBefore:null,snapshot:null};
 
 const $=id=>document.getElementById(id);
@@ -961,7 +995,10 @@ function tocContent(){
   const cells=[];
   sections.forEach((section,index)=>{
     if(!empty&&S.hidden.has(section.id)) return;
-    const kids=section.children.filter(a=>!S.hidden.has(a.id));
+    const articles=S.view==='typical'&&S.location==='std'
+      ? section.children.slice(0,TYPICAL_ARTICLE_COUNTS[index]??LIMIT)
+      : section.children;
+    const kids=articles.filter(a=>!S.hidden.has(a.id));
     cells.push(sectionHTML(s,section,index,kids,empty));
   });
   const title=s.title?`<div class="w-title"><div class="txt" data-role="title" data-id="title" style="${txtCss('title')};${rowCss('title')}">${esc(S.titleText)}</div></div>`:'';
@@ -974,7 +1011,11 @@ function tocContent(){
   return title+`<div class="mcols list-links">${cols.filter(c=>c.length).map(c=>`<div class="mcol">${c.join('')}</div>`).join('')}</div>`;
 }
 function widgetHTML(){
-  if(S.deleted&&!PV) return `<div class="deleted">Виджет оглавления удален<button data-act="w-restore">Вернуть</button></div>`;
+  if(S.deleted&&!PV){
+    if(S.env&&S.sc==='view') return '';
+    const status={hide:'скрыт',remove:'удалён',cut:'вырезан'}[S.deleted];
+    return `<div class="deleted">Виджет оглавления ${status}<button data-act="w-restore">${S.deleted==='hide'?'Показать':S.deleted==='cut'?'Вставить':'Вернуть'}</button></div>`;
+  }
   const s=S.set, content=tocContent();
   const sel=S.sel?'sel':'';
   if(PV){ const strip=x=>x.replace(/ data-act="(?!more")[^"]*"/g,'').replace(/ data-id="[^"]*"/g,'').replace(/ txt"/g,'"').replace(/class="txt"/g,'');
@@ -985,10 +1026,10 @@ function widgetHTML(){
       <button data-act="w-up" title="Назад" data-ico="back"></button>
       <button data-act="w-gear" id="wGear" title="Настройки" data-ico="gear"></button>
       <button data-act="noop" id="wPos" title="Положение" data-ico="pos"></button>
-      <button data-act="noop" class="danger" title="Удалить" data-ico="trash"></button>
-      <button data-act="noop" title="Еще" data-ico="dots"></button>
+      <button data-act="w-del" class="danger" title="Удалить" data-ico="trash"></button>
+      <button data-act="w-more" title="Ещё" aria-label="Ещё" aria-haspopup="menu" aria-expanded="false" aria-controls="pop" data-ico="dots"></button>
     </div>
-    <div class="tb" id="tileTb" role="toolbar" aria-label="Раздел"><button data-act="t-up" class="tile-back" title="К виджету оглавления" aria-label="К виджету оглавления">${I.back}<span>Раздел</span></button><button data-act="tile-fill" title="Фон плитки" aria-label="Фон плитки"><span class="cbtn"></span></button><button data-act="t-hide" class="danger" title="Скрыть раздел из оглавления" aria-label="Скрыть раздел из оглавления">${I.trash}</button><button data-act="tile-more" title="Ещё" aria-label="Ещё" aria-haspopup="true">${I.dots}</button></div>
+    <div class="tb" id="tileTb" role="toolbar" aria-label="Блок"><button data-act="t-up" class="tile-back" title="К виджету оглавления" aria-label="К виджету оглавления">${I.back}<span>Блок</span></button><button data-act="tile-fill" title="Фон блока" aria-label="Фон блока"><span class="cbtn"></span></button><button data-act="t-hide" class="danger" title="Скрыть блок из оглавления" aria-label="Скрыть блок из оглавления">${I.trash}</button><button data-act="tile-more" title="Ещё" aria-label="Ещё" aria-haspopup="true">${I.dots}</button></div>
     <div class="tb" id="ttb">
       <button data-act="t-up" class="tback" title="К виджету" data-ico="back"></button>
       <button data-act="t-style" class="style-btn" title="Стиль текста"><span id="tStyle"></span>${I.chevD}</button>
@@ -1020,6 +1061,7 @@ function renderDoc(keepSettings=false){
       <span class="ed-qi">${I.eList}${I.eNum}${I.eImg}${I.eTbl}${I.eCols}<button class="ed-plus ${S.palOpen?'on':''}" data-act="ed-pal" title="Вставить">${I.plus}</button></span></div>`;
     else doc.innerHTML=(S.sc==='view'?'':`<span class="ed-grip" title="Перетащить">${I.grip}</span>`)+w;
   }
+  if(!S.env||S.inserted) renderOtherWidgets();
   paintIcons(doc); afterRender(keepSettings);
 }
 function fitCols(){ document.querySelectorAll('.mcols').forEach(fitOne); }
@@ -1282,7 +1324,7 @@ function renderInfo(){
 
 /* ================= settings window ================= */
 function circleBtn(color){ return color?`<span class="cbtn" style="background:${color}"></span>`:`<span class="cbtn none"></span>`; }
-const METRICS={gap:'Между разделами',contentGap:'Раздел и вложения',articleGap:'Между вложениями',titleGap:'Заголовок и разделы'};
+const METRICS={gap:'Между блоками',contentGap:'Заголовок и текст',articleGap:'Между вложениями',titleGap:'Заголовок и разделы'};
 function metric(key){
   const name=METRICS[key],vertical=key!=='gap';
   return `<span class="pge-label">${name}</span>
@@ -1291,8 +1333,8 @@ function metric(key){
       <input class="pge__in" data-metric="${key}" value="${S.set[key]}" inputmode="numeric" maxlength="3" aria-label="${name}">
     </label></div>`;
 }
-function syncMetrics(s=S.set){
-  const style=$('stage').style,css=PGEditors.css;
+function syncMetrics(s=S.set,style=$('stage').style){
+  const css=PGEditors.css;
   for(const key of Object.keys(METRICS)) style.setProperty('--'+key,s[key]+'px');
   style.setProperty('--radius',css.radius(s.radius));
   style.setProperty('--tile-padding',css.padding(s.padding));
@@ -1339,42 +1381,41 @@ function artRow(key,label,options){
 }
 const SHOW_TITLE=false;
 function contentOptions(){
-  const s=S.set,canEditImages=!S.env&&S.imageSettings,show=canEditImages&&s.imageSet!=='hidden';
+  return `<div class="toc-options">
+    <label class="switch switch--size-m switch--caption-start">
+      <input class="switch__input" type="checkbox" role="switch" name="nesting" data-act="s-option" ${S.set.nesting?'checked':''}>
+      <span class="switch__button"></span><span class="switch__caption">Вложения</span>
+    </label>
+  </div>`;
+}
+function imageOptions(){
+  const s=S.set,show=s.imageSet!=='hidden';
   const position=Object.entries(ART_SIDES).map(([v,[label,x,y,a,b,w]])=>[v,label,
     `<svg aria-hidden="true" viewBox="0 0 22 18"><rect x="${x}" y="${y}" width="8" height="8" rx="1.5" fill="currentColor"/><path d="M${a} ${b}h${w}m-${w} 3h${w}m-${w} 3h${w*.65}" stroke="currentColor" stroke-width="1.5"/></svg>`]);
   const align=[['left','По левому краю',I.alL],['center','По центру',I.alC],['right','По правому краю',I.alR]];
-  return `<div class="toc-options">
-    <label class="switch switch--size-m switch--caption-start">
-      <input class="switch__input" type="checkbox" role="switch" name="nesting" data-act="s-option" ${s.nesting?'checked':''}>
-      <span class="switch__button"></span><span class="switch__caption">Вложения</span>
-    </label>
-    ${canEditImages?`<div class="image-setting">Изображения<button class="link" data-act="s-images" aria-haspopup="dialog" aria-controls="pop" aria-expanded="false">${show?IMAGE_SETS[s.imageSet].label:'Скрыты'}</button></div>`:''}
+  return `<div class="cloud toc-options" role="group" aria-label="Изображения">
+    <div class="image-setting">
+      <span>Изображения</span>
+      <button class="link" data-act="s-images" aria-haspopup="dialog" aria-controls="pop" aria-expanded="false">${show?IMAGE_SETS[s.imageSet].label:'Скрыты'}</button>
+      <button type="button" class="arrowbtn" disabled aria-label="Размеры изображений" title="Размеры изображений">${I.chevR}</button>
+    </div>
     ${show?artRow('imageSide','Положение',position):''}
     ${show&&['top','bottom'].includes(s.imageSide)?artRow('imageAlign','Выравнивание',align):''}
   </div>`;
 }
-const APPEARANCE={radius:'Скругления',border:'Границы',shadow:'Тень',background:'Фон'};
 function appearanceOptions(cls){
-  const open=S.set.expandedProperties;
-  const group=(keys,extra='')=>{
-    const rows=keys.filter(key=>open[key]).map(key=>propertyRow(key,APPEARANCE[key])).join('');
-    return rows?`<div class="${cls} toc-pg"><div class="pge-form${extra}">${rows}</div></div>`:'';
-  };
-  const chips=Object.entries(APPEARANCE).filter(([key])=>!open[key]).map(([key,label])=>
-    `<button type="button" class="chips chips--optional" data-act="s-property" data-pe-chip="${key}">${label}</button>`).join('');
-  return group(['radius','border'])+group(['shadow','background'],' pge-paints')+
-    (SHOW_TITLE?`<div class="${cls}">${titleOptions()}</div>`:'')+
-    (chips?`<div class="pe__chips" role="group" aria-label="Оформление">${chips}</div>`:'');
-}
-function toggleProperty(panel,key,show){
-  snap();
-  S.set.expandedProperties[key]=show;
-  if(panel===$('pg')) renderPg();
-  else syncRight();
-  const target=show?`[data-property="${key}"] :is(button,input)`:`[data-pe-chip="${key}"]`;
-  const control=panel.querySelector(target);
-  control?.focus({preventScroll:true});
-  control?.scrollIntoView({block:'nearest'});
+  return `<div class="${cls} toc-pg">
+    <div class="pge-form pge-paints">
+      ${propertyRow('background','Фон')}
+      ${propertyRow('shadow','Тень')}
+    </div>
+  </div>
+  <div class="${cls} toc-pg">
+    <div class="pge-form">
+      ${propertyRow('radius','Скругления')}
+      ${propertyRow('border','Границы')}
+    </div>
+  </div>`;
 }
 function designOptions(cls){
   const s=S.set,bp=effColsMax();
@@ -1384,14 +1425,26 @@ function designOptions(cls){
     <div class="layout-row"><span class="lbl">Компоновка</span>
       <div class="lays" role="group" aria-label="Компоновка">${layBtn('even','Равномерно')}${layBtn('content','По контенту')}</div></div>
   </div>
-  ${spacingBlock(cls,true)}
+  ${s.nesting?textSpacingBlock(cls,true):sectionSpacingBlock(cls,true)}
+  ${!S.env&&S.imageSettings?imageOptions():''}
+  ${SHOW_TITLE?`<div class="${cls}">${titleOptions()}</div>`:''}
   ${appearanceOptions(cls)}`;
 }
-function spacingBlock(cls,main=false){
+function textSpacingBlock(cls,main=false){
+  const title=`<span class="cap">${main?'Отступы в тексте':'В тексте'}</span>`;
   return `<div class="${cls} toc-pg">
-    ${main&&S.set.nesting?`<button class="spacing-link" data-act="s-spacing" title="Отступы и интервалы в тексте">
-      <span class="cap">Отступы</span><span class="arrowbtn">${I.chevR}</span>
-    </button>`:'<div class="cap">Отступы</div>'}
+    ${main?`<button class="spacing-link" data-act="s-spacing" title="Все отступы">
+      ${title}<span class="arrowbtn">${I.chevR}</span>
+    </button>`:title}
+    <div class="pge-form text-spaces">
+      ${S.set.title?metric('titleGap'):''}
+      ${metric('contentGap')+metric('articleGap')}
+    </div>
+  </div>`;
+}
+function sectionSpacingBlock(cls,main=false){
+  return `<div class="${cls} toc-pg">
+    <div class="cap">${main?'Отступы между блоками':'Между блоками разделов'}</div>
     <div class="pge-form text-spaces">
       ${metric('gap')}
       ${propertyRow('padding','Внутренние')}
@@ -1403,20 +1456,14 @@ function spacingPanel(cls){
     <button class="back28" data-act="spacing-back" title="Назад" aria-label="Назад">${I.chevL16}</button>
     <span class="ttl">Отступы</span>
     <div class="pg-cmds">
-      <button class="ib reset" data-act="spacing-reset" title="Сбросить отступы и интервалы">${I.reset}</button>
+      <button class="ib reset" data-act="spacing-reset" title="Сбросить отступы">${I.reset}</button>
       <button class="ib done" data-act="spacing-back" title="Применить">${I.check}</button>
       <button class="ib close" data-act="spacing-cancel" title="Отменить изменения">${I.close}</button>
     </div>
   </div>
   <div class="${cls==='cloud'?'clouds':'design-options'}">
-    ${spacingBlock(cls)}
-    <div class="${cls} toc-pg">
-      <div class="cap">Интервалы в тексте</div>
-      <div class="pge-form text-spaces">
-        ${S.set.title?metric('titleGap'):''}
-        ${metric('contentGap')+metric('articleGap')}
-      </div>
-    </div>
+    ${textSpacingBlock(cls)}
+    ${sectionSpacingBlock(cls)}
   </div>`;
 }
 function spacingValues(settings){
@@ -1466,8 +1513,7 @@ function mountProperties(parent){
     const options={
       value,label:host.dataset.label,
       onChange:next=>save(next),
-      onColorPreview:(color,opacity)=>previewColor(key,color,opacity),
-      onClear:APPEARANCE[key]?()=>toggleProperty(parent,key,false):undefined
+      onColorPreview:(color,opacity)=>previewColor(key,color,opacity)
     };
     if(key==='shadow') Object.assign(options,{details:true,default:{...PGEditors.defaults.shadow,opacity:14}});
     if(key==='background') Object.assign(options,{showCode:true,default:DEF_SET.background});
@@ -1532,6 +1578,43 @@ function finishTextPage(cancel){
   else state.page='main';
   closePop(); renderDoc();
 }
+function changeWidgetSize(action){
+  if(action==='open'){
+    S.settingsOpen=true; S.spacingBefore=null;
+    S.sizeBefore=clone(S.set.size);
+  }else{
+    if(action==='reset'||action==='cancel'){
+      if(action==='reset') snap();
+      S.set.size=action==='reset'?clone(DEF_SET.size):S.sizeBefore;
+      S.expanded=false;
+      renderDoc(true);
+    }
+    if(action!=='reset') S.sizeBefore=null;
+  }
+  renderPg();
+  if(S.env) placeEnvPg();
+}
+function renderWidgetSize(pg){
+  pg.innerHTML=`<div class="pg-head spacing-head">
+    <button class="back28" data-act="size-back" title="Назад">${I.chevL16}</button>
+    <span class="ttl">Размер</span>
+    <div class="pg-cmds">
+      <button class="ib reset" data-act="size-reset" title="Сбросить размер">${I.reset}</button>
+      <button class="ib done" data-act="size-back" title="Применить">${I.check}</button>
+      <button class="ib close" data-act="size-cancel" title="Отменить изменения">${I.close}</button>
+    </div></div>
+    <div class="clouds"><div class="cloud"><div class="text-size"></div></div></div>`;
+  const host=pg.querySelector('.text-size');
+  const actual=axis=>axis==='w'?$('widget').offsetWidth:$('widget').offsetHeight;
+  propertyEditors.set(host,PGEditors.size(host,{
+    value:S.set.size,label:'Размер',actual,
+    onChange(value){
+      snap(); S.set.size=value; S.expanded=false; renderDoc(true);
+      host.querySelectorAll('[data-f="w"],[data-f="h"]').forEach(input=>input.placeholder=actual(input.dataset.f));
+      if(S.env) placeEnvPg();
+    }
+  }));
+}
 function renderPg(){
   const pg=$('pg');
   const textOpen=S.textPanel&&S.sel?.type==='text'&&(!S.env||S.sc!=='view');
@@ -1539,7 +1622,9 @@ function renderPg(){
   pg.classList.toggle('text-page',!!textOpen);
   unmountProperties(pg);
   pg.classList.toggle('show',show); if(!show){ return; }
+  if(S.sel?.type!=='widget') S.sizeBefore=null;
   if(textOpen) return renderTextPanel(pg);
+  if(S.sizeBefore) return renderWidgetSize(pg);
   if(S.spacingBefore&&S.set.nesting){
     pg.innerHTML=spacingPanel('cloud');
     mountProperties(pg); return;
@@ -1625,7 +1710,7 @@ function mountEditor(intro,ending){
   });
   const {document:col,viewport}=api.elements;
   runtimeEditor={api,zoom:100,initial:structuredClone({
-    set:S.set,text:S.text,titleText:S.titleText,location:S.location,hidden:S.hidden,deleted:S.deleted
+    ...widgetData(),layers:S.layers,active:S.active,deleted:S.deleted
   })};
   col.id='edCol';
   col.classList.add('ed-col');
@@ -1824,16 +1909,23 @@ function syncRight(){
   $('rDesign').innerHTML=!showOptions?'':spacing?spacingPanel('wcard'):designOptions('wcard');
   if(showOptions) mountProperties($('rDesign'));
 }
-function render(){ S.spacingBefore=null; closePop(); layoutEnv(); renderDoc(); syncRight(); if(S.env) placeEnvPg(); renderSecOv(); }
+function render(){ S.spacingBefore=null; S.sizeBefore=null; closePop(); layoutEnv(); renderDoc(); syncRight(); if(S.env) placeEnvPg(); renderSecOv(); }
 
 /* ================= popover ================= */
 const pop=$('pop'); let popFn=null,popA=null;
 function openPop(a,html,fn,cls){
   if(popA===a&&pop.classList.contains('show')){ closePop(); return; }
   closePop(); pop.innerHTML=html; popFn=fn; popA=a; pop.className='pop show'+(cls?' '+cls:'');
-  const r=a.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  const r=a.getBoundingClientRect();
+  const scale=cls==='ui-menu'?widgetScale():1;
+  if(cls==='ui-menu') pop.style.setProperty('--menu-scale',scale);
+  const {width:pw,height:ph}=pop.getBoundingClientRect();
   let x=r.left,y=r.bottom+6;
-  if(cls==='image-menu'){
+  if(cls==='ui-menu'){
+    x=Math.min(r.left-14*scale,innerWidth-pw-14*scale-8);
+    y=r.bottom+scale;
+    if(y+ph>innerHeight-8) y=r.top>ph+8?r.top-ph-scale:innerHeight-ph-8;
+  }else if(cls==='image-menu'){
     x=Math.min(r.left-32,innerWidth-pw-22);
     y=Math.min(r.top-17,innerHeight-ph-8);
   }else{
@@ -1843,9 +1935,107 @@ function openPop(a,html,fn,cls){
   pop.style.left=Math.max(8,x)+'px'; pop.style.top=Math.max(8,y)+'px';
 }
 function closePop(){
-  if(popA&&pop.classList.contains('image-menu')) popA.setAttribute('aria-expanded','false');
+  if(popA&&pop.matches('.image-menu,.ui-menu')) popA.setAttribute('aria-expanded','false');
   pop.removeAttribute('role'); pop.removeAttribute('aria-label'); pop.className='pop'; popA=null; popFn=null;
 }
+// Команды «Ещё». Коды символов из каталога UI Kit, шрифт cbuc-icons24.
+const widgetCommands=[
+  ['settings','Настроить','e61b'],
+  ['size','Размер','e63e'],
+  ['add','Добавить виджет','e95d'],
+  ['layers','Слои','ebf9'],
+  ['link','Скопировать ссылку','e6a7'],
+  ['cut','Вырезать','e969'],
+  ['copy','Скопировать','e6fd'],
+  ['paste','Вставить','e9a1'],
+  ['duplicate','Дублировать','e669'],
+  ['hide','Скрыть','e619'],
+  ['remove','Удалить','eb72']
+];
+function commandRows(items){
+  return items.map(([id,label,icon])=>{
+    const sub=id==='add'||id==='layers';
+    return `<li role="none"><button type="button" class="ui-menu__item" role="menuitem" tabindex="-1"
+      data-v="${id}" ${sub?'aria-haspopup="menu" aria-expanded="false" aria-controls="widgetSubmenu"':''}>
+      <span class="ui-menu__icon" aria-hidden="true">&#x${icon};</span><span class="ui-menu__label">${esc(label)}</span>
+      ${sub?'<span class="ui-menu__arrow" aria-hidden="true">&#xe9ab;</span>':''}
+    </button></li>`;
+  }).join('');
+}
+function showSubmenu(item){
+  const sub=$('widgetSubmenu'),trigger=pop.querySelector('[aria-expanded=true]');
+  if(trigger===item) return;
+  trigger?.setAttribute('aria-expanded','false');
+  sub.hidden=true;
+  if(!item?.hasAttribute('aria-haspopup')) return;
+  const items=item.dataset.v==='add'
+    ? [['above','Оглавление выше','e997'],['below','Оглавление ниже','e996']]
+    : S.layers.map((layer,i)=>['layer-'+i,(layer.hidden?'Показать ':'')+'Оглавление '+(i+1),
+        layer.hidden?'ec4a':i===S.active?'e75e':'e71a']);
+  item.setAttribute('aria-expanded','true');
+  sub.setAttribute('aria-label',item.textContent.trim());
+  sub.querySelector('ul').innerHTML=commandRows(items);
+  sub.hidden=false;
+  const box=pop.getBoundingClientRect(),scale=widgetScale();
+  const {width,height}=sub.getBoundingClientRect();
+  const x=box.right+width<=innerWidth-8?box.right-3*scale:box.left-width+3*scale;
+  const y=item.getBoundingClientRect().top-12*scale;
+  sub.style.left=(Math.max(8,Math.min(x,innerWidth-width-8))-box.left)/scale+'px';
+  sub.style.top=(Math.max(8,Math.min(y,innerHeight-height-8))-box.top)/scale+'px';
+}
+function openWidgetMenu(button){
+  const html=`<ul role="none" class="ui-menu__list">${commandRows(widgetCommands)}</ul>
+    <button class="ui-menu__close" type="button" data-v="close" aria-label="Закрыть" tabindex="-1">&#xe66c;</button>
+    <div class="ui-menu__submenu" id="widgetSubmenu" role="menu" hidden><ul role="none" class="ui-menu__list"></ul></div>`;
+  openPop(button,html,(id,item)=>{
+    if(item.hasAttribute('aria-haspopup')){
+      if(item.getAttribute('aria-expanded')==='true'){
+        showSubmenu(null);
+        item.focus({preventScroll:true});
+        return;
+      }
+      showSubmenu(item);
+      $('widgetSubmenu').querySelector('button').focus({preventScroll:true});
+      return;
+    }
+    closePop();
+    button.focus({preventScroll:true});
+    if(id!=='close') runWidgetCommand(id);
+  },'ui-menu');
+  if(popA!==button) return;
+  pop.setAttribute('role','menu');
+  pop.setAttribute('aria-label','Команды оглавления');
+  button.setAttribute('aria-expanded','true');
+  pop.querySelector('button').focus({preventScroll:true});
+}
+pop.addEventListener('keydown',e=>{
+  if(!pop.matches('.ui-menu')) return;
+  const item=e.target,sub=item.closest('.ui-menu__submenu');
+  if(e.key==='Escape'||e.key==='Tab'||(e.key==='ArrowLeft'&&sub)){
+    e.stopPropagation();
+    if(e.key!=='Tab') e.preventDefault();
+    if(sub&&e.key!=='Tab'){
+      const parent=pop.querySelector('[aria-expanded=true]');
+      showSubmenu(null); parent.focus();
+    }else{
+      const button=popA;
+      closePop(); button.focus({preventScroll:true});
+    }
+    return;
+  }
+  if(e.key==='ArrowRight'&&item.hasAttribute('aria-haspopup')){
+    e.preventDefault(); item.click(); return;
+  }
+  if(!item.matches('.ui-menu__item')) return;
+  const rows=[...item.closest('ul').querySelectorAll('button')],i=rows.indexOf(item);
+  const next={Home:0,End:rows.length-1,ArrowDown:(i+1)%rows.length,ArrowUp:(i+rows.length-1)%rows.length}[e.key];
+  if(next!==undefined){
+    e.preventDefault();
+    if(!sub) showSubmenu(null);
+    rows[next].focus();
+  }
+});
+
 function openImageMenu(button){
   const panel=button.closest('#pg, #rContent');
   const choices=Object.entries(IMAGE_SETS).map(([id,set])=>`
@@ -1899,7 +2089,7 @@ pop.addEventListener('keydown',e=>{
 pop.addEventListener('click',e=>{ const it=e.target.closest('[data-v]'); if(it&&!it.classList.contains('dis')&&popFn) popFn(it.dataset.v,it); e.stopPropagation(); });
 pop.addEventListener('mousedown',e=>e.stopPropagation());
 document.addEventListener('mousedown',e=>{
-  const outside=pop.matches('.image-menu') ? !popA.contains(e.target) : !e.target.closest('[data-act]');
+  const outside=pop.matches('.image-menu,.ui-menu') ? !popA.contains(e.target) : !e.target.closest('[data-act]');
   if(outside) closePop();
 });
 $('left').addEventListener('scroll',closePop);
@@ -1908,7 +2098,7 @@ $('left').addEventListener('scroll',closePop);
 function selWidget(){ S.sel={type:'widget'}; }
 function setView(v){
   S.textPanel=null;
-  S.view=v; S.expanded=false; S.deleted=false; S.openSecs.clear(); S.hidden.clear();
+  S.view=v; S.expanded=false; S.deleted=false; S.layers[S.active].hidden=false; S.openSecs.clear(); S.hidden.clear();
   if(v==='typical'){ S.location='std'; S.set.nesting=DEF_SET.nesting; }
   if(v==='max'){ S.set.nesting=true; S.location=S.amount==='less'?'hr':'std'; }
   if(v==='empty'){ S.location=null; S.set.nesting=false; }
@@ -1923,6 +2113,116 @@ function setTileFill(key,color){
   if(color) S.set.tileFills[key]=color; else delete S.set.tileFills[key];
   render();
 }
+// Редакторы управляют выбранным оглавлением. Остальные слои хранят свои настройки.
+let widgetClipboard=null;
+function widgetData(){
+  const {set,text,titleText,hidden,location,openSecs,expanded}=S;
+  return {set,text,titleText,hidden,location,openSecs,expanded};
+}
+function activateWidget(index){
+  if(index!==S.active){
+    S.layers[S.active].data=widgetData();
+    S.active=index;
+    Object.assign(S,S.layers[index].data);
+    delete S.layers[index].data;
+  }
+  S.layers[index].hidden=false;
+  S.deleted=false; S.snapshot=null; S.settingsOpen=true;
+  selWidget(); render();
+  $('wtb')?.scrollIntoView({block:'nearest'});
+}
+function insertWidget(data,above=false){
+  const index=S.active+(above?0:1);
+  S.layers.splice(index,0,{data:structuredClone(data)});
+  if(above) S.active++;
+  activateWidget(index);
+}
+function removeWidget(action){
+  const index=S.active, layer=S.layers[index];
+  const other=S.layers.findIndex((it,i)=>i!==index&&!it.hidden);
+  layer.hidden=action==='hide';
+  if(other<0){
+    S.deleted=action; S.sel=null; S.settingsOpen=false;
+    render();
+  }else{
+    activateWidget(other);
+    if(!layer.hidden){
+      S.layers.splice(index,1);
+      if(index<S.active) S.active--;
+      renderDoc();
+    }
+  }
+  toast({hide:'Виджет скрыт',remove:'Виджет удалён',cut:'Виджет вырезан'}[action],'Вернуть',()=>{
+    if(!S.layers.includes(layer)){
+      S.layers.splice(index,0,layer);
+      if(index<=S.active) S.active++;
+    }
+    activateWidget(S.layers.indexOf(layer));
+  });
+}
+function renderOtherWidgets(){
+  if(S.layers.length===1) return;
+  const editing=!S.env||S.sc!=='view', active=widgetData();
+  const next=$('doc').querySelector('#wrap,.deleted')?.nextSibling||null;
+  try{
+    S.layers.forEach(({data,hidden},i)=>{
+      if(i===S.active||hidden) return;
+      Object.assign(S,data);
+      const el=document.createElement('div');
+      el.className='wwrap other-widget al-'+S.set.align;
+      el.style.width=widgetW()+'px';
+      syncMetrics(S.set,el.style);
+      el.innerHTML=`<div class="vp" style="${widgetHeightCss()}">${tocContent()}</div>`;
+      if(editing){
+        el.dataset.act='select-widget'; el.dataset.index=i;
+        el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-label','Оглавление '+(i+1));
+        el.firstChild.inert=true;
+        el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.click();} };
+      }else{
+        el.addEventListener('click',e=>{
+          const button=e.target.closest('[data-act="more"]');
+          if(!button) return;
+          e.stopPropagation();
+          const key=button.dataset.sec,open=data.openSecs;
+          open.has(key)?open.delete(key):open.add(key);
+          renderDoc();
+        });
+      }
+      $('doc').insertBefore(el,i<S.active?$('wrap')||$('doc').querySelector('.deleted'):next);
+    });
+  }finally{ Object.assign(S,active); }
+}
+async function runWidgetCommand(id){
+  if(id.startsWith('layer-')) return activateWidget(Number(id.slice(6)));
+  switch(id){
+    case 'settings':
+      S.settingsOpen=true; selWidget(); render();
+      $('pg').querySelector('input,button[data-act="s-cols"]')?.focus({preventScroll:true});
+      break;
+    case 'size': changeWidgetSize('open'); break;
+    case 'above': case 'below':
+      insertWidget({set:{...clone(DEF_SET),nesting:false},text:newTextProfile(),titleText:'Оглавление',
+        location:null,hidden:new Set(),openSecs:new Set(),expanded:false},id==='above');
+      break;
+    case 'link': {
+      const url=document.querySelector('meta[property="og:url"]').content;
+      try{await navigator.clipboard.writeText(url); toast('Ссылка скопирована');}
+      catch{window.prompt('Скопируйте ссылку на прототип',url);}
+      break;
+    }
+    case 'copy': case 'cut':
+      widgetClipboard=structuredClone(widgetData());
+      if(id==='cut') removeWidget('cut'); else toast('Виджет скопирован');
+      break;
+    case 'paste':
+      if(widgetClipboard) insertWidget(widgetClipboard);
+      else toast('Сначала скопируйте или вырежьте виджет');
+      break;
+    case 'duplicate': insertWidget(widgetData()); break;
+    case 'hide': case 'remove': removeWidget(id); break;
+  }
+}
+
 const ACT={
   'tile-more':button=>{
     const key=S.sel.id;
@@ -1931,7 +2231,10 @@ const ACT={
   'tile-fill':openTileColor,
   'noop':()=>{},
   'd-view':el=>setView(el.dataset.v),
-  'd-images':el=>{ S.imageSettings=el.checked; render(); },
+  'd-images':el=>{
+    S.imageSettings=el.checked;
+    render();
+  },
   'd-env':()=>{
     S.env=!S.env;
     if(S.env) return setSc('view');
@@ -1970,11 +2273,13 @@ const ACT={
     if(S.env){ toast('Перетащите виджет за эту кнопку между абзацами, либо выберите выравнивание'); }
     openPop(el,`<div class="hd">Положение</div>`+[['left','По левому краю'],['center','По центру'],['right','По правому краю']].map(a=>`<div class="mi ${S.set.align===a[0]?'on':''}" data-v="${a[0]}">${a[1]}</div>`).join(''),v=>{ S.set.align=v; render(); });
   },
-  'w-del':()=>{ S.deleted=true; S.sel=null; S.settingsOpen=false; render(); toast('Виджет удален','Вернуть',()=>{ S.deleted=false; selWidget(); S.settingsOpen=true; render(); }); },
-  'w-restore':()=>{ S.deleted=false; selWidget(); S.settingsOpen=true; render(); },
-  'w-more':el=>{ const n=S.hidden.size;
-    openPop(el,`<div class="mi" data-v="reset">Сбросить оформление текста</div><div class="mi ${n?'':'dis'}" data-v="unhide">Показать скрытые пункты${n?' ('+n+')':''}</div>`,v=>{
-      if(v==='reset'){ S.text=newTextProfile(); render(); } if(v==='unhide'){ S.hidden.clear(); render(); } }); },
+  'w-del':()=>removeWidget('remove'),
+  'w-restore':()=>activateWidget(S.active),
+  'w-more':openWidgetMenu,
+  'select-widget':el=>activateWidget(+el.dataset.index),
+  'size-reset':()=>changeWidgetSize('reset'),
+  'size-cancel':()=>changeWidgetSize('cancel'),
+  'size-back':()=>changeWidgetSize('back'),
   /* toolbar текста */
   't-gear':()=>{
     if(S.textPanel) return finishTextPage(false);
@@ -2024,7 +2329,8 @@ const ACT={
   't-hide':()=>{ const {role}=S.sel, id=S.sel.sectionId||S.sel.id;
     if(role==='title'){ S.set.title=false; selWidget(); render(); toast('Заголовок убран','Вернуть',()=>{ S.set.title=true; render(); }); return; }
     if(id.startsWith('ph-')){ toast('Это заглушка: выберите папку, и в оглавлении появятся настоящие разделы'); return; }
-    S.hidden.add(id); selWidget(); render(); toast(role==='section'?'Раздел скрыт из оглавления':'Статья скрыта из оглавления','Вернуть',()=>{ S.hidden.delete(id); render(); }); },
+    const message=S.sel.type==='tile'?'Блок скрыт из оглавления':role==='section'?'Раздел скрыт из оглавления':'Статья скрыта из оглавления';
+    S.hidden.add(id); selWidget(); render(); toast(message,'Вернуть',()=>{ S.hidden.delete(id); render(); }); },
   't-more':el=>{ const r=S.sel.role;
     openPop(el,`<div class="mi" data-v="reset">Сбросить оформление</div>${r==='title'?'<div class="mi" data-v="edit">Изменить текст</div>':''}`,v=>{
       if(v==='reset'){
@@ -2098,7 +2404,6 @@ const ACT={
   's-cols':el=>{ snap(); S.set.cols=+el.dataset.v; render(); },
   's-lay':el=>{ snap(); S.set.layout=el.dataset.v; render(); },
   's-title':()=>{ snap(); S.set.title=!S.set.title; render(); },
-  's-property':el=>toggleProperty(el.closest('#pg, #rDesign'),el.dataset.peChip,true),
 };
 
 /* ================= events ================= */
@@ -2152,6 +2457,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.activeElement.isContentEditable||document.activeElement.tagName==='INPUT') return;
   if(pop.classList.contains('show')) return closePop();
   if(S.textPanel) return finishTextPage(true);
+  if(S.sizeBefore) return changeWidgetSize('cancel');
   if(S.spacingBefore) return changeSpacing('cancel');
   if(S.sel?.type==='text'||S.sel?.type==='tile') selWidget();
   else if(S.settingsOpen) S.settingsOpen=false; else S.sel=null;
@@ -2184,7 +2490,7 @@ document.addEventListener('mousedown',e=>{
 });
 
 /* ================= init ================= */
-paintIcons(document); fit(); setView('typical');
+paintIcons(document); fit(); setView(S.view);
 // пересчитать ширины колонок, когда догрузится шрифт Inter (иначе ширины меряются по запасному шрифту)
 try{ document.fonts.ready.then(()=>afterRender(true)); document.fonts.addEventListener('loadingdone',()=>afterRender(true)); }catch(e){}
 </script>
