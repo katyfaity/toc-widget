@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="assets/property-grid/tokens.css">
 <link rel="stylesheet" href="assets/property-grid/pg-editors.css">
 <link rel="stylesheet" href="assets/property-grid/switch.css">
+<link rel="stylesheet" href="assets/property-grid/chips.css">
 <link rel="stylesheet" href="assets/text-editor/scroll-shadow.css">
 <link rel="stylesheet" href="assets/text-editor/text-editor.css">
 <style>
@@ -557,6 +558,10 @@ kb-frame.single .v-next{display:none}
 /* Поля оформления PropertyGrid. В обоих представлениях используется одна модель. */
 .toc-pg .pge-form{grid-template-columns:80px minmax(0,1fr)}
 .toc-pg .pge-paints{grid-template-columns:max-content minmax(0,1fr)}
+.pe__chips{display:flex;flex-wrap:wrap;gap:var(--offset-offset_s);padding:var(--offset-offset_2xs) var(--offset-offset_m)}
+.pe__chips button:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
+#rDesign .pe__chips{padding-inline:0}
+.toc-pg .pge--border .pge__x{margin-right:auto}
 .toc-pg .pge--border .pge__end{margin-left:0;flex:1;flex-direction:row-reverse;justify-content:space-between}
 .toc-pg .pge--background .pge__bubble{background-color:#f8f8f8}
 #rOpts .pge--border{gap:4px}
@@ -805,6 +810,41 @@ const KB_TREE={
 };
 function mk(p,arr){ return arr.map((s,i)=>({id:p+'-s'+i,name:s[0],shortName:s[2],children:(s[1]||[]).map((a,j)=>({id:p+'-s'+i+'-a'+j,name:a}))})); }
 const DATA={
+  typical:{name:'База знаний',sections:mk('typical',[
+    ['Три цели Базы знаний'],
+    ['Описание'],
+    ['API Базы знаний'],
+    ['База данных'],
+    ['Организация кода'],
+    ['Подсистема распределения прав'],
+    ['Реестр баз знаний',[
+      'База данных','Архитектура интерфейса','Особенности работы интерфейса',
+      'Подсистема распределения прав','Организация кода'
+    ]],
+    ['База знаний',[
+      'База данных','Архитектура интерфейса','Особенности работы интерфейса',
+      'Организация кода','Подсистема распределения прав'
+    ]],
+    ['Поиск',[
+      'Описание','🧩 Поиск','Алгоритмы и процессы','Подсистема распределения прав',
+      'Параметры облака, задачи планировщика','Индексация статей','Фильтры поиска'
+    ]],
+    ['База знаний в других продуктах',[
+      'База знаний в группе','База знаний в системе помощи','Help на компонентах Базы знаний',
+      'Декорация ссылок на сущности БЗ'
+    ]],
+    ['Интеграция с Confluence',[
+      'Интеграция Confluence','Параметры облака, задачи планировщика',
+      'Подсистема распределения прав','Алгоритмы и процессы','Особенности работы интерфейса'
+    ]],
+    ['База знаний в МП',[
+      'Мобильное приложение Saby Know','🧩 База знаний в МП, описание макета',
+      'Особенности работы интерфейса','Микросервис [название]','Описание',
+      'Офлайн-доступ к статьям','Синхронизация изменений'
+    ]],
+    ['Архив'],
+    ['Теги и Пометки']
+  ])},
   std:treeToData(KB_TREE.std,'std'),
   hr:treeToData(KB_TREE.hr,'hr'),
   max:{name:'Вся база знаний',sections:mk('max',[
@@ -826,7 +866,6 @@ const DATA={
 };
 DATA.std.sections[0].shortName='Интерфейсный фреймворк';
 const LIMIT=5;
-const TYPICAL_ARTICLE_COUNTS=[5,4,3,2,0];
 
 /* ================= text styles ================= */
 const mkS=(name,size,bold,group)=>({name,group:group||'base',font:'Inter',size,bold,italic:false,underline:false,strike:false,align:'left',lh:null,ls:0});
@@ -840,11 +879,16 @@ function fontStack(f){ return ({'Inter':'Inter, -apple-system, sans-serif','Aria
 const DEF_SET={
   nesting:true,cols:3,layout:'even',imageSet:'hidden',imageSide:'top',imageAlign:'left',
   background:{color:'#f8f8f8',opacity:100},tileFills:{},
+  expandedProperties:{},
   border:{...PGEditors.defaults.border,color:null},shadow:{...PGEditors.defaults.shadow,color:null,opacity:14},
   radius:{tl:12,tr:12,br:12,bl:12,split:false},padding:{top:20,right:20,bottom:20,left:20,split:false},
   gap:6,titleGap:12,contentGap:16,articleGap:18,
   size:{...PGEditors.defaults.size,w:{mode:'fill',px:820,pct:100},h:{mode:'auto',px:240,pct:100}},
   title:false,align:'default',vertical:'default'
+};
+const TYPICAL_SET={
+  ...DEF_SET,cols:2,layout:'content',background:{color:null,opacity:100},
+  padding:{top:8,right:8,bottom:8,left:8,split:false},gap:16,contentGap:10,articleGap:16
 };
 const DEF_TXT={ title:{style:'h4',color:'#000000'}, section:{style:'h5',color:null}, article:{style:'body',color:null} };
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -995,10 +1039,7 @@ function tocContent(){
   const cells=[];
   sections.forEach((section,index)=>{
     if(!empty&&S.hidden.has(section.id)) return;
-    const articles=S.view==='typical'&&S.location==='std'
-      ? section.children.slice(0,TYPICAL_ARTICLE_COUNTS[index]??LIMIT)
-      : section.children;
-    const kids=articles.filter(a=>!S.hidden.has(a.id));
+    const kids=section.children.filter(a=>!S.hidden.has(a.id));
     cells.push(sectionHTML(s,section,index,kids,empty));
   });
   const title=s.title?`<div class="w-title"><div class="txt" data-role="title" data-id="title" style="${txtCss('title')};${rowCss('title')}">${esc(S.titleText)}</div></div>`:'';
@@ -1403,19 +1444,34 @@ function imageOptions(){
     ${show&&['top','bottom'].includes(s.imageSide)?artRow('imageAlign','Выравнивание',align):''}
   </div>`;
 }
+const OPTIONAL_PROPERTIES={radius:'Скругления',border:'Границы'};
 function appearanceOptions(cls){
+  const open=S.set.expandedProperties;
+  const rows=[],chips=[];
+  for(const [key,label] of Object.entries(OPTIONAL_PROPERTIES)){
+    if(open[key]) rows.push(propertyRow(key,label));
+    else chips.push(`<button type="button" class="chips chips--optional" data-act="s-property" data-pe-chip="${key}">${label}</button>`);
+  }
   return `<div class="${cls} toc-pg">
     <div class="pge-form pge-paints">
       ${propertyRow('background','Фон')}
       ${propertyRow('shadow','Тень')}
     </div>
   </div>
-  <div class="${cls} toc-pg">
-    <div class="pge-form">
-      ${propertyRow('radius','Скругления')}
-      ${propertyRow('border','Границы')}
-    </div>
-  </div>`;
+  ${rows.length?`<div class="${cls} toc-pg"><div class="pge-form">${rows.join('')}</div></div>`:''}
+  ${chips.length?`<div class="pe__chips" role="group" aria-label="Оформление">${chips.join('')}</div>`:''}`;
+}
+function toggleProperty(panel,key,show){
+  snap();
+  S.set.expandedProperties[key]=show;
+  if(panel===$('pg')){
+    renderPg();
+    if(S.env) placeEnvPg();
+  }else syncRight();
+  const target=show?`[data-property="${key}"] :is(button,input)`:`[data-pe-chip="${key}"]`;
+  const control=panel.querySelector(target);
+  control?.focus({preventScroll:true});
+  control?.scrollIntoView({block:'nearest'});
 }
 function designOptions(cls){
   const s=S.set,bp=effColsMax();
@@ -1431,7 +1487,7 @@ function designOptions(cls){
   ${appearanceOptions(cls)}`;
 }
 function textSpacingBlock(cls,main=false){
-  const title=`<span class="cap">${main?'Отступы в тексте':'В тексте'}</span>`;
+  const title=`<span class="cap">${main?'Отступы':'В тексте'}</span>`;
   return `<div class="${cls} toc-pg">
     ${main?`<button class="spacing-link" data-act="s-spacing" title="Все отступы">
       ${title}<span class="arrowbtn">${I.chevR}</span>
@@ -1444,7 +1500,7 @@ function textSpacingBlock(cls,main=false){
 }
 function sectionSpacingBlock(cls,main=false){
   return `<div class="${cls} toc-pg">
-    <div class="cap">${main?'Отступы между блоками':'Между блоками разделов'}</div>
+    <div class="cap">${main?'Отступы':'Между блоками разделов'}</div>
     <div class="pge-form text-spaces">
       ${metric('gap')}
       ${propertyRow('padding','Внутренние')}
@@ -1473,7 +1529,7 @@ function changeSpacing(action){
   if(action==='open') S.spacingBefore=spacingValues(S.set);
   if(action==='reset'||action==='cancel'){
     if(action==='reset') snap();
-    Object.assign(S.set,action==='reset'?spacingValues(DEF_SET):S.spacingBefore);
+    Object.assign(S.set,action==='reset'?spacingValues(S.location==='typical'?TYPICAL_SET:DEF_SET):S.spacingBefore);
     renderDoc(true);
   }
   if(action==='back'||action==='cancel') S.spacingBefore=null;
@@ -1518,6 +1574,7 @@ function mountProperties(parent){
     if(key==='shadow') Object.assign(options,{details:true,default:{...PGEditors.defaults.shadow,opacity:14}});
     if(key==='background') Object.assign(options,{showCode:true,default:DEF_SET.background});
     if(key==='border') options.optional=true;
+    if(OPTIONAL_PROPERTIES[key]) options.onClear=()=>toggleProperty(parent,key,false);
     propertyEditors.set(host,PGEditors[key](host,options));
   }
 }
@@ -1845,7 +1902,7 @@ function openAnc(k,self){ const parts=k.split('.'); const start=k.startsWith('f'
 function secFocus(){
   S.secKB=null; S.secMark=null; const loc=S.location; if(!loc){ S.secExp={}; return; }
   const src=(DATA[loc]&&DATA[loc].src)||loc;
-  if(src==='max'){ S.secMark='f:f.0'; return; }
+  if(src==='max'||src==='typical'){ S.secMark='f:f.0'; return; }
   if(KB_TREE[src]){ const p=kbPathIn(src); if(p){ openAnc(p,false); S.secMark='kb:'+src; } return; }
   if(src.startsWith('fold:')){ const p=src.slice(5); openAnc(p,false); S.secMark='f:'+p; return; }
   if(src.startsWith('node:')){ const kb=src.slice(5).split('.')[0], k=src.slice(5+kb.length); S.secKB=kb; openAnc(k,false); S.secMark='n:'+k; }
@@ -2098,8 +2155,18 @@ $('left').addEventListener('scroll',closePop);
 function selWidget(){ S.sel={type:'widget'}; }
 function setView(v){
   S.textPanel=null;
+  // Типовой пример оформлен как список. При возврате восстанавливаем настройки другого примера.
+  const layer=S.layers[S.active];
+  if(v==='typical'&&!layer.mainSettings){
+    layer.mainSettings=S.set;
+    S.set=layer.typicalSettings||clone(TYPICAL_SET);
+  }else if(v!=='typical'&&layer.mainSettings){
+    layer.typicalSettings=S.set;
+    S.set=layer.mainSettings;
+    delete layer.mainSettings;
+  }
   S.view=v; S.expanded=false; S.deleted=false; S.layers[S.active].hidden=false; S.openSecs.clear(); S.hidden.clear();
-  if(v==='typical'){ S.location='std'; S.set.nesting=DEF_SET.nesting; }
+  if(v==='typical'){ S.location='typical'; S.set.nesting=TYPICAL_SET.nesting; }
   if(v==='max'){ S.set.nesting=true; S.location=S.amount==='less'?'hr':'std'; }
   if(v==='empty'){ S.location=null; S.set.nesting=false; }
   S.snapshot=null;
@@ -2380,11 +2447,12 @@ const ACT={
   'preview-expand':button=>fitPreviewHeight(button.closest('.pv'),button.getAttribute('aria-expanded')==='false'),
   'expand':()=>{ S.expanded=!S.expanded; render(); },
   /* окно настроек */
+  's-property':el=>toggleProperty(el.closest('#pg, #rDesign'),el.dataset.peChip,true),
   's-spacing':()=>changeSpacing('open'),
   'spacing-back':()=>changeSpacing('back'),
   'spacing-cancel':()=>changeSpacing('cancel'),
   'spacing-reset':()=>changeSpacing('reset'),
-  's-reset':()=>{ snap(); const width=clone(S.set.size.w); S.set=clone(DEF_SET); S.set.size.w=width; S.expanded=false; render(); },
+  's-reset':()=>{ snap(); const width=clone(S.set.size.w); S.set=clone(S.location==='typical'?TYPICAL_SET:DEF_SET); S.set.size.w=width; S.expanded=false; render(); },
   's-ok':()=>{ S.settingsOpen=false; S.snapshot=null; render(); },
   's-cancel':()=>{ if(S.snapshot){ S.set=S.snapshot.set; S.location=S.snapshot.location; S.view=S.snapshot.view; } S.snapshot=null; S.settingsOpen=false; render(); },
   's-loc':()=>{ S.secExp={}; secFocus(); S.secOpen=true; if(S.env) S.sc='selector'; render(); },
