@@ -386,7 +386,7 @@ kb-frame.single .v-next{display:none}
 .image-choice[data-v=hidden]::before{top:13px}
 .tumbler{display:flex;gap:2px;height:24px;padding:1px;background:var(--pale);border-radius:100px;align-items:center}
 .tumbler button{height:22px;padding:0 12px;border-radius:100px;color:var(--icon);font-size:14px;line-height:1.4}
-.tumbler button.on{background:#fff;color:#000;filter:drop-shadow(0 0 3px rgba(0,0,0,.1))}
+.tumbler button[aria-pressed=true]{background:#fff;color:#000;filter:drop-shadow(0 0 3px rgba(0,0,0,.1))}
 .tumbler button:disabled{opacity:.35;cursor:not-allowed}
 .cloud.columns,.wcard.columns{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px}
 .columns>.cap,.columns>.row,.columns>.layout-row{grid-column:1/-1}
@@ -577,6 +577,11 @@ kb-frame.single .v-next{display:none}
 .toc-pg .pge__switch:focus-visible,.toc-pg .pge__swatch:focus-visible{outline:2px solid var(--frame)}
 .toc-pg .pge-form.text-spaces{grid-template-columns:max-content minmax(0,1fr)}
 #rDesign .text-spaces{column-gap:6px}
+.spacing-presets{width:100px;min-width:0;margin-right:4px}
+.spacing-presets button{flex:1;padding:0}
+.spacing-presets button:focus-visible{outline:2px solid var(--frame);outline-offset:1px}
+#rDesign .spacing-presets{margin-right:0}
+#rDesign .spacing-presets+.pge__num{width:44px;gap:2px}
 .spacing-link{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px}
 .spacing-link .arrowbtn,.image-setting .arrowbtn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--icon)}
 .spacing-link:hover .arrowbtn{background:#e8ebf2}
@@ -882,7 +887,7 @@ const DEF_SET={
   expandedProperties:{},
   border:{...PGEditors.defaults.border,color:null},shadow:{...PGEditors.defaults.shadow,color:null,opacity:14},
   radius:{tl:12,tr:12,br:12,bl:12,split:false},padding:{top:20,right:20,bottom:20,left:20,split:false},
-  gap:6,titleGap:12,contentGap:16,articleGap:18,
+  gap:6,titleGap:12,contentGap:16,articleGap:16,
   size:{...PGEditors.defaults.size,w:{mode:'fill',px:820,pct:100},h:{mode:'auto',px:240,pct:100}},
   title:false,align:'default',vertical:'default'
 };
@@ -1365,11 +1370,22 @@ function renderInfo(){
 
 /* ================= settings window ================= */
 function circleBtn(color){ return color?`<span class="cbtn" style="background:${color}"></span>`:`<span class="cbtn none"></span>`; }
-const METRICS={gap:'Между блоками',contentGap:'Заголовок и текст',articleGap:'Между вложениями',titleGap:'Заголовок и разделы'};
+const METRICS={gap:'Между блоками',contentGap:'Под заголовком',articleGap:'Между вложениями',titleGap:'Заголовок и разделы'};
+const SHOW_SPACING_PRESETS=false;
+const TEXT_SPACING_PRESETS={
+  contentGap:{S:12,M:16,L:24},
+  articleGap:{S:12,M:16,L:20},
+  titleGap:{S:6,M:12,L:20}
+};
 function metric(key){
   const name=METRICS[key],vertical=key!=='gap';
+  const presets=SHOW_SPACING_PRESETS&&TEXT_SPACING_PRESETS[key]?`<div class="tumbler spacing-presets" role="group" aria-label="${name}">
+    ${Object.entries(TEXT_SPACING_PRESETS[key]).map(([label,px])=>
+      `<button type="button" data-act="s-metric" data-k="${key}" data-v="${px}" aria-pressed="${S.set[key]===px}" aria-label="${label}, ${px} пикселей" title="${px} px">${label}</button>`
+    ).join('')}
+  </div>`:'';
   return `<span class="pge-label">${name}</span>
-    <div class="pge"><label class="pge__num" title="${vertical?name:'Между строками и колонками'}">
+    <div class="pge">${presets}<label class="pge__num" title="${vertical?name:'Между строками и колонками'}">
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path transform="rotate(${vertical?90:0} 6 6)" d="M1 1.5h2v9H1m10-9H9v9h2M6 3v6"/></svg>
       <input class="pge__in" data-metric="${key}" value="${S.set[key]}" inputmode="numeric" maxlength="3" aria-label="${name}">
     </label></div>`;
@@ -1393,16 +1409,21 @@ document.addEventListener('input',e=>{
   if(!key) return;
   field.value=field.value.replace(/\D/g,'').slice(0,3);
   if(!field.value) return;
-  const v=Math.min(100,Number(field.value));
+  setMetric(key,Math.min(100,Number(field.value)),field);
+});
+function setMetric(key,v,field){
   snap();
   S.set[key]=v;
   syncMetrics();
   document.querySelectorAll(`[data-metric="${key}"]`).forEach(input=>{
     if(input!==field) input.value=v;
   });
+  document.querySelectorAll(`[data-act="s-metric"][data-k="${key}"]`).forEach(btn=>{
+    btn.setAttribute('aria-pressed',Number(btn.dataset.v)===v);
+  });
   updateViewport();
   document.querySelectorAll('.pv').forEach(p=>fitPreviewHeight(p,!!p.querySelector('.pexp.up')));
-});
+}
 document.addEventListener('focusout',e=>{
   const key=e.target.dataset.metric;
   if(key) e.target.value=S.set[key];
@@ -1487,11 +1508,10 @@ function designOptions(cls){
   ${appearanceOptions(cls)}`;
 }
 function textSpacingBlock(cls,main=false){
-  const title=`<span class="cap">${main?'Отступы':'В тексте'}</span>`;
   return `<div class="${cls} toc-pg">
     ${main?`<button class="spacing-link" data-act="s-spacing" title="Все отступы">
-      ${title}<span class="arrowbtn">${I.chevR}</span>
-    </button>`:title}
+      <span class="cap">Отступы</span><span class="arrowbtn">${I.chevR}</span>
+    </button>`:''}
     <div class="pge-form text-spaces">
       ${S.set.title?metric('titleGap'):''}
       ${metric('contentGap')+metric('articleGap')}
@@ -2448,6 +2468,7 @@ const ACT={
   'expand':()=>{ S.expanded=!S.expanded; render(); },
   /* окно настроек */
   's-property':el=>toggleProperty(el.closest('#pg, #rDesign'),el.dataset.peChip,true),
+  's-metric':el=>setMetric(el.dataset.k,Number(el.dataset.v)),
   's-spacing':()=>changeSpacing('open'),
   'spacing-back':()=>changeSpacing('back'),
   'spacing-cancel':()=>changeSpacing('cancel'),
